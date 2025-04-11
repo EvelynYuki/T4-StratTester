@@ -1,0 +1,7 @@
+menufile,ui/main.menu
+menufile,ui/options_game_pc.menu
+menufile,ui_mp/leftside_options.inc
+menufile,ui/hud.txt
+menufile,ui/strat_tester.menu
+xmodel,viewmodel_zombie_colt45_pistol
+xmodel,weapon_zombie_colt45_pistol
