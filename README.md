@@ -2,7 +2,7 @@
 A mod for strat testing Zombies in Call of Duty: World at War.
 
 ## Installing
-1. Download [the latest version's zip file]().
+1. Download [the latest version's zip file](https://gitlab.com/-/project/68905691/uploads/1ea247148f7a601330636549319e8915/WAW_Strat_Tester_v1.2.zip).
 2. Extract the mods for each map to your mods folder, it is different if you are on Plutonium or Steam. If the mods folder does not exist, create it.
     - Steam: `%localappdata%\Activision\CoDWAW\mods`
     - Plutonium: `%localappdata%\Plutonium\storage\t4\mods`
