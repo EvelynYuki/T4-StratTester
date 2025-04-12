@@ -1,6 +1,32 @@
 #include "ui/menudef.h"
 
 {
+	#define HUD_OFFSET 25
+
+    menuDef
+	{
+		name				"strat_tester_version"
+		rect				0 0 0 0 HORIZONTAL_ALIGN_RIGHT VERTICAL_ALIGN_TOP
+		fullscreen			0
+		visible				1
+
+		itemDef
+		{
+			name				"st_version_text"
+			type				ITEM_TYPE_TEXT
+			rect 				0 0 0 0
+			forecolor			1 1 1 1
+			textscale			TEXTSIZE_TITLE
+			textstyle			ITEM_TEXTSTYLE_SHADOWED
+			textfont			UI_FONT_BIG
+			textalign			ITEM_ALIGN_TOP_RIGHT
+			exp					rect Y(2 + (dvarInt("cg_drawFPS") * 18) + (dvarInt("cg_drawFPS") * dvarInt("onlinegame") * 9) + HUD_OFFSET)
+			exp					text("Strat Tester v1.3");
+			visible				1
+			decoration
+		}
+	}
+
     menuDef
 	{
 		name				"total_timer_hud"
@@ -13,7 +39,7 @@
 			name				"total_timer_text"
 			type				ITEM_TYPE_TEXT
 			rect 				-5 3 0 0
-            exp                 rect Y(25)
+            exp                 rect Y(2 + (dvarInt("cg_drawFPS") * 18) + (dvarInt("cg_drawFPS") * dvarInt("onlinegame") * 9) + 25 + HUD_OFFSET)
 			forecolor			1 1 1 1
 			textscale			TEXTSIZE_DEFAULT
 			textstyle			ITEM_TEXTSTYLE_SHADOWED
@@ -37,7 +63,7 @@
 			name				"round_timer_text"
 			type				ITEM_TYPE_TEXT
 			rect 				-5 3 0 0
-            exp                 rect Y(42)
+            exp                 rect Y(2 + (dvarInt("cg_drawFPS") * 18) + (dvarInt("cg_drawFPS") * dvarInt("onlinegame") * 9) + 42 + HUD_OFFSET)
 			forecolor			1 1 1 1
 			textscale			TEXTSIZE_DEFAULT
 			textstyle			ITEM_TEXTSTYLE_SHADOWED
