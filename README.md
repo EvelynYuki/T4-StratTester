@@ -1,5 +1,5 @@
 # WAW-StratTester
-A mod for strat testing Zombies in Call of Duty: World at War.
+A mod for creating, testing, and learning new strategies in Call of Duty: World at War.
 
 ## Installing
 1. Download [the latest version's zip file](https://gitlab.com/-/project/68905691/uploads/d9d0fc8cf904dd74b6c67855d42b026d/WAW_Strat_Tester_v1.3.zip).
