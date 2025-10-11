@@ -1650,7 +1650,7 @@ round_think()
 
 		level notify( "start_of_round" );
 		level.global_zombies_killed_round = 0;
-		level.current_round_start_time = int(gettime() / 1000);
+		level.current_round_start_time = int( GetTime() / 1000 );
 
 		level thread award_grenades_for_survivors();
 
@@ -1669,7 +1669,7 @@ round_think()
 			level.first_round = false;
 
 			level notify( "end_of_round" );
-			level.current_round_end_time = int(gettime() / 1000);
+			level.current_round_end_time = int( GetTime() / 1000 );
 
 			level thread spectators_respawn();
 

@@ -8,10 +8,19 @@ turn_on_power()
 {
 	host = get_players()[0];
 	flag_wait( "all_players_connected" );
+
 	wait 1;
 	elec_trig = GetEnt( "use_master_switch", "targetname" );
-	if( !IsDefined( elec_trig ) ) elec_trig = GetEnt( "use_power_switch", "targetname" );
-	if(  IsDefined( elec_trig ) ) elec_trig notify( "trigger", host );
+
+	if ( !IsDefined( elec_trig ) )
+    {
+        elec_trig = GetEnt( "use_power_switch", "targetname" );
+    }
+
+	if ( IsDefined( elec_trig ) )
+    {
+        elec_trig notify( "trigger", host );
+    }
 
     level thread open_pap();
 }
@@ -25,11 +34,11 @@ open_pap()
     {
         while ( level.is_cooldown )
         {
-            wait( 0.05 );
+            wait 0.05;
         }
 
         level.teleporter_pad_trig[ i ] notify( "trigger" );
-        wait( 0.05 );
+        wait 0.05;
         trigger notify( "trigger" );
     }
 }
@@ -66,9 +75,9 @@ get_current_zone()
     for ( i = 0; i < zkeys.size; i++ )
     {
         zone = zkeys[i];
-        in_zone = player_in_zone(zone);
+        in_zone = player_in_zone( zone );
 
-        if (in_zone)
+        if ( in_zone )
         {
             zone_name = zone;
             break;
@@ -84,14 +93,14 @@ open_doors()
     for ( i = 0; i < doors.size; i++ )
     {
         doors[i] notify( "trigger", self, true );
-        wait( 0.05 );
+        wait 0.05;
     }
 
     zombie_double_doors = GetEntArray( "zombie_double_door", "targetname" );
     for ( i = 0; i < zombie_double_doors.size; i++ )
     {
         zombie_double_doors[i] notify( "trigger", self, true );
-        wait( 0.05 );
+        wait 0.05;
     }
 
     debris = getentarray( "zombie_debris", "targetname" );
@@ -105,7 +114,7 @@ open_doors()
         if ( level.script == "nazi_zombie_factory" && i == 1 ) continue; // thompson stairs debris
 
         debris[i] notify( "trigger", self, true );
-        wait( 0.05 );
+        wait 0.05;
     }
 }
 
@@ -115,29 +124,29 @@ break_all_barriers()
     for ( i = 0; i < window_boards.size; i++ )
     {
         thread clear_window( window_boards[i] );
-        wait( 0.05 );
+        wait 0.05;
     }
 }
 
-clear_window(window)
+clear_window( window )
 {
-	if ( !all_chunks_destroyed(window.barrier_chunks) )
+	if ( !all_chunks_destroyed( window.barrier_chunks ) )
 	{
 		chunks = window.barrier_chunks;
 		for ( j = 0; j < chunks.size; j++ )
 		{
 			window thread maps\_zombiemode_blockers::remove_chunk( chunks[j], window );
 			wait_network_frame();
-			wait( 0.05 );
+			wait 0.05;
 		}
 			
-		if ( all_chunks_destroyed(window.barrier_chunks) )
+		if ( all_chunks_destroyed( window.barrier_chunks ) )
 		{
-			if ( IsDefined(window.clip) )
+			if ( IsDefined( window.clip ) )
 			{
 
 				window.clip ConnectPaths();
-				wait( 0.05 ); 
+				wait 0.05; 
 				window.clip disable_trigger();  
 			}
 			else
@@ -153,25 +162,29 @@ clear_window(window)
 	}
 }
 
-seconds_to_string(seconds) {
-	hours = int(seconds / 3600);
-	minutes = int((seconds - (hours * 3600)) / 60);
+seconds_to_string( seconds ) {
+	hours = int( seconds / 3600 );
+	minutes = int( ( seconds - ( hours * 3600 ) ) / 60 );
 	seconds = seconds % 60;
 
-	if(seconds < 10) {
+	if ( seconds < 10 )
+    {
 		seconds = "0" + seconds;
 	}
 
-	if(minutes < 10 && hours >= 1) {
+	if ( minutes < 10 && hours >= 1 )
+    {
 		minutes = "0" + minutes;
 	}
 
 	time = "";
 
-	if(hours > 0) {
+	if ( hours > 0 )
+    {
 		time = hours + ":";
 	}
-		time += minutes + ":" + seconds;
+
+	time += minutes + ":" + seconds;
 
 	return time;
 }

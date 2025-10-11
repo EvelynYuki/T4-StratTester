@@ -104,7 +104,7 @@ testing_spawner_bug()
 	spawners[0] = GetEnt( "testy", "targetname" );
 	while( 1 )
 	{
-		wait( 1 );
+		wait 1;
 		level.enemy_spawns = spawners;
 	}
 }
@@ -394,7 +394,7 @@ zombie_intro_screen( string1, string2, string3, string4, string5 )
 {
 	flag_wait( "all_players_connected" );
 
-	wait( 1 );
+	wait 1;
 
 	//TUEY Set music state to Splash Screencompass
 	setmusicstate( "SPLASH_SCREEN" );
@@ -703,7 +703,7 @@ spectators_respawn()
 			}
 		}
 
-		wait( 1 );
+		wait 1;
 	}
 }
 
@@ -920,7 +920,7 @@ round_text( text )
 
 	if( intro )
 	{
-		wait( 1 );
+		wait 1;
 		level notify( "intro_change_color" );
 	}
 
@@ -1015,7 +1015,7 @@ chalk_one_up()
 
 		round FadeOverTime( 1 );
 		round.alpha = 1;
-		wait( 1 );
+		wait 1;
 
 		round FadeOverTime( 3 );
 //		round.color = ( 0.8, 0, 0 );
@@ -1211,7 +1211,7 @@ round_think()
 
 		level notify( "start_of_round" );
 		level.global_zombies_killed_round = 0;
-		level.current_round_start_time = int(gettime() / 1000);
+		level.current_round_start_time = int( GetTime() / 1000 );
 
 		level thread award_grenades_for_survivors();
 		level thread round_spawning(); 
@@ -1220,7 +1220,7 @@ round_think()
 		level.first_round = false;
 
 		level notify( "end_of_round" );
-		level.current_round_end_time = int(gettime() / 1000);
+		level.current_round_end_time = int( GetTime() / 1000 );
 
 		level thread spectators_respawn();
 
@@ -1345,7 +1345,7 @@ round_spawn_failsafe()
 // Waits for the time and the ai to die
 round_wait()
 {
-	wait( 1 );
+	wait 1;
 
 	while( get_enemy_count() > 0 || level.zombie_total > 0 || level.intermission )
 	{
@@ -1752,7 +1752,7 @@ end_game()
 	survived FadeOverTime( 1 );
 	survived.alpha = 1;
 
-	wait( 1 );
+	wait 1;
 	play_sound_at_pos( "end_of_game", ( 0, 0, 0 ) );
 	wait( 2 );
 	intermission();
@@ -1795,7 +1795,7 @@ player_fake_death()
 	self.ignoreme = true;
 	self EnableInvulnerability();
 
-	wait( 1 );
+	wait 1;
 	self FreezeControls( true );
 }
 
@@ -2268,7 +2268,7 @@ player_intermission()
 				self.game_over_bg FadeOverTime( 1 );
 				self.game_over_bg.alpha = 1;
 
-				wait( 1 );
+				wait 1;
 			}
 		}
 	}

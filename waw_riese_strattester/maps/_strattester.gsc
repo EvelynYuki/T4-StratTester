@@ -40,18 +40,18 @@ init_dvar( dvar, value, watch )
 
 watch_dvar(dvar)
 {
-    level endon("end_game");
+    level endon( "end_game" );
 
-    dvar_state = getDvar(dvar);
+    value = getDvar(dvar);
     while (true)
     {
         wait 0.05;
 
-        if (dvar_state == getDvar(dvar))
+        if (value == getDvar(dvar))
             continue;
 
         level notify(dvar + "_changed");
-        dvar_state = getDvar(dvar);
+        value = getDvar(dvar);
     }
 }
 
@@ -96,7 +96,7 @@ on_player_spawn()
 		self.score = 650000;
 	}
 
-	wait(2);
+	wait 2;
 
 	if ( GetDvar( "st_open_doors" ) == "1" )
 	{
@@ -106,7 +106,7 @@ on_player_spawn()
 
 backspeed_watcher()
 {
-	level endon("end_game");
+	level endon( "end_game" );
     self endon("disconnect");
 
 	if ( GetDvar( "st_fixed_backspeed" ) == "1" )
@@ -159,46 +159,29 @@ give_player_weapons()
 
 calculate_zombie_health()
 {
-	level.zombie_health = level.zombie_vars["zombie_health_start"]; 
+	level.zombie_health = level.zombie_vars[ "zombie_health_start" ]; 
 
 	if ( GetDvar( "st_insta_kill" ) == "1" )
 	{
 		return;
 	}
 
-	for ( i=2; i <= level.round_number; i++ )
+	for ( i = 2; i <= level.round_number; i++ )
 	{
 		// After round 10, get exponentially harder
 		if( i >= 10 )
 		{
-			level.zombie_health += Int( level.zombie_health * level.zombie_vars["zombie_health_increase_percent"] ); 
+			level.zombie_health += Int( level.zombie_health * level.zombie_vars[ "zombie_health_increase_percent" ] ); 
 		}
 		else
 		{
-			level.zombie_health = Int( level.zombie_health + level.zombie_vars["zombie_health_increase"] ); 
+			level.zombie_health = Int( level.zombie_health + level.zombie_vars[ "zombie_health_increase" ] ); 
 		}
 	}
 
 	if ( level.zombie_health <= 0 )
 	{
-		level.zombie_health = level.zombie_vars["zombie_health_start"]; 
-	}
-}
-
-calculate_zombie_speed()
-{
-	level.zombie_vars["zombie_spawn_delay"] = 2;
-	level.zombie_move_speed = 1;
-	timer = level.zombie_vars["zombie_spawn_delay"];
-	for(i = 1; i < level.round_number; i++) {
-		if(level.zombie_vars["zombie_spawn_delay"] > .08) {
-			level.zombie_vars["zombie_spawn_delay"] = level.zombie_vars["zombie_spawn_delay"] * .95;
-		}			
-		else if(level.zombie_vars["zombie_spawn_delay"] < .08) {
-			level.zombie_vars["zombie_spawn_delay"] = .08;
-		}
-
-		level.zombie_move_speed = i * 8;
+		level.zombie_health = level.zombie_vars[ "zombie_health_start" ]; 
 	}
 }
 
@@ -209,7 +192,7 @@ round_pause( delay )
 		delay = 30;
 	}
 
-	level.countdown_hud = newHudElem();
+	level.countdown_hud = NewHudElem();
 	level.countdown_hud.horzAlign = "center";
 	level.countdown_hud.vertAlign = "top";
 	level.countdown_hud.color = ( 1, 1, 1 );
@@ -217,23 +200,23 @@ round_pause( delay )
 	level.countdown_hud.alpha = 1;
 	level.countdown_hud SetValue( delay );
 	level.countdown_hud FadeOverTime( 2.0 );
-	wait( 2.0 );
+	wait 2.0;
 
 	level.countdown_hud.color = ( 0.21, 0, 0 );
 	level.countdown_hud FadeOverTime( 3.0 );
-	wait(3);
+	wait 3;
 
-	while (delay >= 1)
+	while ( delay >= 1 )
 	{
-		wait (1);
+		wait 1;
 		delay--;
 		level.countdown_hud SetValue( delay );
 	}
 
 	level.countdown_hud FadeOverTime( 1.0 );
-	level.countdown_hud.color = (1,1,1);
+	level.countdown_hud.color = ( 1, 1, 1 );
 	level.countdown_hud.alpha = 0;
-	wait( 1.0 );
+	wait 1.0;
 
 	level.countdown_hud Destroy();
 }
