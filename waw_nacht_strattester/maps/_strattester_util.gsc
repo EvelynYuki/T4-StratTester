@@ -101,7 +101,8 @@ clear_window( window )
 	}
 }
 
-seconds_to_string( seconds ) {
+seconds_to_string( seconds )
+{
 	hours = int( seconds / 3600 );
 	minutes = int( ( seconds - ( hours * 3600 ) ) / 60 );
 	seconds = seconds % 60;
