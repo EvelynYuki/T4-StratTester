@@ -4,6 +4,8 @@
 
 turn_on_power()
 {
+    level endon( "end_game" );
+
     host = get_players()[0];
     flag_wait( "all_players_connected" );
 
@@ -30,6 +32,8 @@ turn_on_power()
 
 open_pap()
 {
+    level endon( "end_game" );
+
     // link teleporters
     trigger = GetEnt( "trigger_teleport_core", "targetname" );
     wait 0.5;
@@ -48,6 +52,7 @@ open_pap()
 
 give_perks()
 {
+    level endon( "end_game" );
     self endon( "disconnect" );
 
     // verruckt has different perk setups between sides
@@ -105,6 +110,9 @@ give_perk( perk )
 
 give_weapons()
 {
+    level endon( "end_game" );
+    self endon( "disconnect" );
+
     if ( level.script == "nazi_zombie_prototype" )
     {
         self TakeWeapon( "zombie_colt" );
@@ -146,13 +154,16 @@ give_weapons()
 
 get_current_zone()
 {
+    level endon( "end_game" );
+    self endon( "disconnect" );
+
     if ( level.script == "nazi_zombie_prototype" || level.script == "nazi_zombie_asylum" )
     {
         return "None";
     }
 
     zone_keys = GetArrayKeys( level.zones );
-    zone_name = "";
+    current_zone = "";
 
     if ( !IsDefined( zone_keys ) )
     {
@@ -161,17 +172,36 @@ get_current_zone()
 
     for ( i = 0; i < zone_keys.size; i++ )
     {
-        zone = zone_keys[i];
-        in_zone = maps\_zombiemode_zone_manager::player_in_zone( zone );
+        zone_name = zone_keys[i];
+        in_zone = self is_in_zone( zone_name );
 
         if ( in_zone )
         {
-            zone_name = zone;
+            current_zone = zone_name;
             break;
         }
     }
 
-    return zone_name;
+    return current_zone;
+}
+
+is_in_zone( zone_name )
+{
+	if ( !IsDefined( level.zones[ zone_name ] ) )
+	{
+		return false;
+	}
+
+	zone = level.zones[ zone_name ];
+    for ( i = 0; i < zone.volumes.size; i++ )
+    {
+        if ( self IsTouching( zone.volumes[i] ) )
+        {
+            return true;
+        }
+    }
+
+	return false;
 }
 
 open_doors()
@@ -284,4 +314,14 @@ format_seconds( seconds )
 	time += minutes + ":" + seconds;
 
 	return time;
+}
+
+map_has_power()
+{
+    return level.script == "nazi_zombie_asylum" || level.script == "nazi_zombie_factory";
+}
+
+map_has_perks()
+{
+    return level.script != "nazi_zombie_prototype";
 }
