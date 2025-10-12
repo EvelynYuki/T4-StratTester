@@ -20,11 +20,11 @@ init_st_dvars()
 	init_dvar( "st_round_start_delay", "5" );
 	init_dvar( "st_insta_kill", "0" );
 
-	SetDvar("st_total_timer_value", "0:00");
-	SetDvar("st_round_timer_value", "0:00");
-	SetDvar("st_remaining_hud_value", "0");
-	SetDvar("st_sph_hud_value", "0");
-	SetDvar("st_zone_hud_value", "None");
+	SetDvar( "st_total_timer_value", "0:00" );
+	SetDvar( "st_round_timer_value", "0:00" );
+	SetDvar( "st_remaining_hud_value", "0" );
+	SetDvar( "st_sph_hud_value", "0" );
+	SetDvar( "st_zone_hud_value", "None" );
 }
 
 init_dvar( dvar, value, watch )
@@ -184,6 +184,28 @@ calculate_zombie_health()
 		level.zombie_health = level.zombie_vars[ "zombie_health_start" ]; 
 	}
 }
+
+calculate_zombie_speed()
+{
+	level.zombie_vars["zombie_spawn_delay"] = 2;
+	level.zombie_move_speed = 1;
+	timer = level.zombie_vars["zombie_spawn_delay"];
+	
+	for ( i = 1; i < level.round_number; i++ )
+	{
+		if ( level.zombie_vars[ "zombie_spawn_delay" ] > .08 )
+		{
+			level.zombie_vars[ "zombie_spawn_delay" ] = level.zombie_vars[ "zombie_spawn_delay" ] * .95;
+		}			
+		else if ( level.zombie_vars[ "zombie_spawn_delay" ] < .08 )
+		{
+			level.zombie_vars[ "zombie_spawn_delay" ] = .08;
+		}
+
+		level.zombie_move_speed = i * 8;
+	}
+}
+
 
 round_pause( delay )
 {
