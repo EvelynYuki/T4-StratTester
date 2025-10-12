@@ -3,29 +3,29 @@
 
 init_st_dvars()
 {
-    init_dvar( "st_fixed_backspeed", "1", true );
-	init_dvar( "st_open_barriers", "1" ); // restart
-	init_dvar( "st_open_doors", "1" ); // restart
-	init_dvar( "st_power", "1" ); // restart
-    init_dvar( "st_give_weapons", "1" ); // restart
-    init_dvar( "st_give_perks", "1"); // restart
+    init_dvar( "st_fixed_backspeed", 		"1", 	true );
+	
+	// these three require a restart
+	init_dvar( "st_open_barriers", 			"1" );
+	init_dvar( "st_open_doors", 			"1" );
+    init_dvar( "st_give_weapons", 			"1" );
 
-	init_dvar( "st_total_timer_hud", "1", true );
-	init_dvar( "st_round_timer_hud", "1", true );
-	init_dvar( "st_remaining_hud", "0", true );
-	init_dvar( "st_sph_hud", "0", true );
-	init_dvar( "st_health_hud", "0", true );
-	init_dvar( "st_zone_hud", "0", true );
+	init_dvar( "st_total_timer_hud", 		"1", 	true );
+	init_dvar( "st_round_timer_hud", 		"1", 	true );
+	init_dvar( "st_remaining_hud", 			"0", 	true );
+	init_dvar( "st_sph_hud", 				"0", 	true );
+	init_dvar( "st_health_hud", 			"0", 	true );
+	init_dvar( "st_zone_hud", 				"0", 	true );
 
-	init_dvar( "st_round_number", "100" );
-	init_dvar( "st_round_start_delay", "5" );
-	init_dvar( "st_insta_kill", "0" );
+	init_dvar( "st_round_number", 			"100" );
+	init_dvar( "st_round_start_delay", 		"5" );
+	init_dvar( "st_insta_kill", 			"0" );
 
-	SetDvar("st_total_timer_value", "0:00");
-	SetDvar("st_round_timer_value", "0:00");
-	SetDvar("st_remaining_hud_value", "0");
-	SetDvar("st_sph_hud_value", "0");
-	SetDvar("st_zone_hud_value", "None");
+	SetDvar( "st_total_timer_value", 		"0:00" );
+	SetDvar( "st_round_timer_value", 		"0:00" );
+	SetDvar( "st_remaining_hud_value", 		"0" );
+	SetDvar( "st_sph_hud_value", 			"0" );
+	SetDvar( "st_zone_hud_value", 			"None" );
 }
 
 init_dvar( dvar, value, watch )
@@ -69,7 +69,7 @@ on_player_spawn()
 		level thread maps\_strattester_util::turn_on_power();
 	}
 
-	if ( GetDvar( "st_give_perks" ) == "1" && level.script != "nazi_zombie_prototype" )
+	if ( GetDvar( "st_give_perks" ) == "1" )
 	{
 		self thread maps\_strattester_util::give_perks();
 	}
