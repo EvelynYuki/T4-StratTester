@@ -1,5 +1,6 @@
 #include maps\_utility; 
 #include common_scripts\utility;
+#include maps\_zombiemode_utility;
 
 init_st_dvars()
 {
@@ -68,7 +69,7 @@ on_player_spawn()
 		level thread maps\_strattester_util::turn_on_power();
 	}
 
-	if ( GetDvar( "st_give_perks" ) == "1" && level.script != "nazi_zombie_prototype" )
+	if ( GetDvar( "st_give_perks" ) == "1" )
 	{
 		self thread maps\_strattester_util::give_perks();
 	}
@@ -206,5 +207,5 @@ round_pause( delay )
 	level.countdown_hud.alpha = 0;
 	wait 1.0;
 
-	level.countdown_hud Destroy();
+	level.countdown_hud destroy_hud();
 }

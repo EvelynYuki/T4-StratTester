@@ -1,22 +1,22 @@
 #include maps\_utility;
 #include common_scripts\utility; 
 #include maps\_zombiemode_utility;
-#include maps\_hud_util;
 
 turn_on_power()
 {
-	host = get_players()[0];
-	flag_wait( "all_players_connected" );
+    host = get_players()[0];
+    flag_wait( "all_players_connected" );
 
-	wait 1;
-	elec_trig = GetEnt( "use_master_switch", "targetname" );
+    wait 1;
+    elec_trig = GetEnt( "use_master_switch", "targetname" );
 
-	if ( !IsDefined( elec_trig ) )
+    // the power trigger is different on other maps
+    if ( !IsDefined( elec_trig ) )
     {
         elec_trig = GetEnt( "use_power_switch", "targetname" );
     }
 
-	if ( IsDefined( elec_trig ) )
+    if ( IsDefined( elec_trig ) )
     {
         elec_trig notify( "trigger", host );
     }
@@ -48,62 +48,100 @@ open_pap()
 
 give_perks()
 {
-    if ( level.script == "nazi_zombie_prototype")
+    self endon( "disconnect" );
+
+    // verruckt has different perk setups between sides
+    if ( level.script == "nazi_zombie_asylum" )
     {
-        return;
+        // quick side
+        if ( GetDvar( "st_asylum_side" ) == "qs" )
+        {
+            self give_perk( "specialty_armorvest" );
+            self give_perk( "specialty_fastreload" );
+        }
+        // jug side
+        else
+        {
+            self give_perk( "specialty_armorvest" );
+            self give_perk( "specialty_rof" );
+        }
+    }
+    else if ( level.script == "nazi_zombie_sumpf" )
+    {
+        self give_perk( "specialty_armorvest" );
+        self give_perk( "specialty_fastreload" );
+    }
+    else if ( level.script == "nazi_zombie_factory" )
+    {
+        self give_perk( "specialty_armorvest" );
+        self give_perk( "specialty_fastreload" );
+        self give_perk( "specialty_rof" );
+    }
+}
+
+give_perk( perk )
+{
+    self SetPerk( perk );
+
+    if ( perk == "specialty_armorvest" )
+    {
+        // handle the correct jug values on der riese
+        if ( level.script == "nazi_zombie_factory" )
+        {
+            jug_health =        level.zombie_vars[ "zombie_perk_juggernaut_health" ];
+            self.maxhealth =    jug_health;
+            self.health =       jug_health;
+        }
+        else
+        {
+            self.maxhealth =    160;
+            self.health =       160;
+        }
     }
 
-    vending_triggers = GetEntArray( "zombie_vending", "targetname" );
-    for ( i = 0; i < vending_triggers.size; i++ )
-    {
-        perk = vending_triggers[i].script_noteworthy;
-
-        if ( level.script == "nazi_zombie_asylum" && perk == "specialty_quickrevive" ) continue;
-        if ( level.script == "nazi_zombie_asylum" && perk == "specialty_fastreload" ) continue;
-
-        if ( level.script == "nazi_zombie_sumpf" && perk == "specialty_quickrevive" ) continue;
-        if ( level.script == "nazi_zombie_sumpf" && perk == "specialty_rof" ) continue;
-
-        if ( level.script == "nazi_zombie_factory" && perk == "specialty_quickrevive" ) continue;
-
-        vending_triggers[i] notify( "trigger", self );
-    }
+    self maps\_zombiemode_perks::perk_hud_create( perk );
+    self thread maps\_zombiemode_perks::perk_think( perk );
 }
 
 give_weapons()
 {
-	if ( level.script == "nazi_zombie_prototype" )
-	{
-		self TakeWeapon( "zombie_colt" );
-		self GiveWeapon( "ray_gun" );
-		self GiveWeapon( "m2_flamethrower_zombie" );
-		self SwitchToWeapon( "m2_flamethrower_zombie" );
-	}
-	else if ( level.script == "nazi_zombie_asylum" )
-	{
-		self TakeWeapon( "zombie_colt");
-		self GiveWeapon( "ray_gun");
-		self GiveWeapon( "m2_flamethrower_zombie" );
-		self SwitchToWeapon( "m2_flamethrower_zombie" );
-	}
-	else if ( level.script == "nazi_zombie_sumpf" )
-	{
-		self TakeWeapon( "zombie_colt" );
-		self GiveWeapon( "zombie_ppsh" );
-		self GiveWeapon( "tesla_gun" );
-		self SwitchToWeapon( "tesla_gun" );
-	}
-	else if ( level.script == "nazi_zombie_factory" )
-	{	
-		self TakeWeapon( "zombie_colt" );
-        
-        // stubbed on all maps except der riese
-		self maps\_zombiemode_cymbal_monkey::player_give_cymbal_monkey();
+    if ( level.script == "nazi_zombie_prototype" )
+    {
+        self TakeWeapon( "zombie_colt" );
 
-		self GiveWeapon( "zombie_shotgun_upgraded" );
-		self GiveWeapon( "zombie_thompson" );
-		self SwitchToWeapon( "zombie_thompson" );
-	}
+        self GiveWeapon( "ray_gun" );
+        self GiveWeapon( "m2_flamethrower_zombie" );
+
+        self SwitchToWeapon( "m2_flamethrower_zombie" );
+    }
+    else if ( level.script == "nazi_zombie_asylum" )
+    {
+        self TakeWeapon( "zombie_colt");
+
+        self GiveWeapon( "ray_gun");
+        self GiveWeapon( "m2_flamethrower_zombie" );
+
+        self SwitchToWeapon( "m2_flamethrower_zombie" );
+    }
+    else if ( level.script == "nazi_zombie_sumpf" )
+    {
+        self TakeWeapon( "zombie_colt" );
+
+        self GiveWeapon( "zombie_mg42" );
+        self GiveWeapon( "tesla_gun" );
+
+        self SwitchToWeapon( "tesla_gun" );
+    }
+    else if ( level.script == "nazi_zombie_factory" )
+    {	
+        self TakeWeapon( "zombie_colt" );
+
+        self maps\_zombiemode_cymbal_monkey::player_give_cymbal_monkey();
+        self GiveWeapon( "zombie_shotgun_upgraded" );
+        self GiveWeapon( "tesla_gun_upgraded" );
+
+        self SwitchToWeapon( "tesla_gun_upgraded" );
+    }
 }
 
 get_current_zone()
@@ -113,17 +151,17 @@ get_current_zone()
         return "None";
     }
 
-    zkeys = GetArrayKeys( level.zones );
+    zone_keys = GetArrayKeys( level.zones );
     zone_name = "";
 
-    if ( !IsDefined( zkeys ) )
+    if ( !IsDefined( zone_keys ) )
     {
         return "None";
     }
-    
-    for ( i = 0; i < zkeys.size; i++ )
+
+    for ( i = 0; i < zone_keys.size; i++ )
     {
-        zone = zkeys[i];
+        zone = zone_keys[i];
         in_zone = maps\_zombiemode_zone_manager::player_in_zone( zone );
 
         if ( in_zone )
@@ -132,7 +170,7 @@ get_current_zone()
             break;
         }
     }
-    
+
     return zone_name;
 }
 
@@ -155,12 +193,22 @@ open_doors()
     debris = GetEntArray( "zombie_debris", "targetname" );
     for ( i = 0; i < debris.size; i++ )
     {
+        // both nacht stairs
         if ( level.script == "nazi_zombie_prototype" && debris[i].target == "upstairs_blocker" ) continue;
         if ( level.script == "nazi_zombie_prototype" && debris[i].target == "upstairs_blocker2" ) continue;
 
-        if ( level.script == "nazi_zombie_asylum" && debris[i].target != "south_upstairs_blocker" ) continue;
+        // riese thompson stairs
+        if ( level.script == "nazi_zombie_factory" && i == 1 ) continue;
 
-        if ( level.script == "nazi_zombie_factory" && i == 1 ) continue; // thompson stairs debris
+        // handle both sides on verruckt
+        if ( level.script == "nazi_zombie_asylum" )
+        {
+            // the old logic for now
+            if ( debris[i].target != "south_upstairs_blocker" )
+            {
+                continue;
+            }
+        }
 
         debris[i] notify( "trigger", self, true );
         wait 0.05;
@@ -179,42 +227,41 @@ break_all_barriers()
 
 clear_window( window )
 {
-	if ( !all_chunks_destroyed( window.barrier_chunks ) )
-	{
-		chunks = window.barrier_chunks;
-		for ( j = 0; j < chunks.size; j++ )
-		{
-			window thread maps\_zombiemode_blockers::remove_chunk( chunks[j], window );
-			wait_network_frame();
-			wait 0.05;
-		}
-			
-		if ( all_chunks_destroyed( window.barrier_chunks ) )
-		{
-			if ( IsDefined( window.clip ) )
-			{
+    if ( !all_chunks_destroyed( window.barrier_chunks ) )
+    {
+        chunks = window.barrier_chunks;
+        for ( i = 0; i < chunks.size; i++ )
+        {
+            window thread maps\_zombiemode_blockers::remove_chunk( chunks[i], window );
+            wait_network_frame();
+            wait 0.05;
+        }
 
-				window.clip ConnectPaths();
-				wait 0.05; 
-				window.clip disable_trigger();  
-			}
-			else
-			{
-				for( k = 0; k < window.barrier_chunks.size; k++ )
-				{
-					window.barrier_chunks[k] ConnectPaths(); 
-				}
-			}
-		}
+        if ( all_chunks_destroyed( window.barrier_chunks ) )
+        {
+            if ( IsDefined( window.clip ) )
+            {
+                window.clip ConnectPaths();
+                wait 0.05; 
+                window.clip disable_trigger();  
+            }
+            else
+            {
+                for ( i = 0; i < window.barrier_chunks.size; i++ )
+                {
+                    window.barrier_chunks[i] ConnectPaths(); 
+                }
+            }
+        }
 
-		wait_network_frame();	
-	}
+        wait_network_frame();
+    }
 }
 
 format_seconds( seconds )
 {
-	hours = int( seconds / 3600 );
-	minutes = int( ( seconds - ( hours * 3600 ) ) / 60 );
+	hours = Int( seconds / 3600 );
+	minutes = Int( ( seconds - ( hours * 3600 ) ) / 60 );
 	seconds = seconds % 60;
 
 	if ( seconds < 10 )

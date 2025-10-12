@@ -87,7 +87,7 @@ sph_hud()
 }
 
 zone_hud()
-{   
+{
 	level endon( "end_game" );
 	flag_wait( "all_players_connected" );
 
