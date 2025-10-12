@@ -69,6 +69,42 @@ give_perks()
     }
 }
 
+give_weapons()
+{
+	if ( level.script == "nazi_zombie_prototype" )
+	{
+		self takeweapon( "zombie_colt" );
+		self giveweapon( "ray_gun" );
+		self giveweapon( "m2_flamethrower_zombie" );
+		self switchtoweapon( "m2_flamethrower_zombie" );
+	}
+	else if ( level.script == "nazi_zombie_asylum" )
+	{
+		self takeweapon( "zombie_colt");
+		self giveweapon( "ray_gun");
+		self giveweapon( "m2_flamethrower_zombie" );
+		self switchtoweapon( "m2_flamethrower_zombie" );
+	}
+	else if ( level.script == "nazi_zombie_sumpf" )
+	{
+		self takeweapon( "zombie_colt" );
+		self giveweapon( "zombie_ppsh" );
+		self giveweapon( "tesla_gun" );
+		self switchtoweapon( "tesla_gun" );
+	}
+	else if ( level.script == "nazi_zombie_factory" )
+	{	
+		self takeweapon( "zombie_colt" );
+        
+        // stubbed on all maps except der riese
+		self maps\_zombiemode_cymbal_monkey::player_give_cymbal_monkey();
+
+		self giveweapon( "zombie_shotgun_upgraded" );
+		self giveweapon( "zombie_thompson" );
+		self switchtoweapon( "zombie_thompson" );
+	}
+}
+
 get_current_zone()
 {
     if ( level.script == "nazi_zombie_prototype" || level.script == "nazi_zombie_asylum" )

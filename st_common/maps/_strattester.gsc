@@ -75,7 +75,7 @@ on_player_spawn()
 
 	if ( GetDvar( "st_give_weapons" ) == "1" )
 	{
-		self thread give_player_weapons();
+		self thread maps\_strattester_util::give_weapons();
 	}
 
 	self thread maps\_strattester_hud::total_timer_hud();
@@ -90,17 +90,19 @@ on_player_spawn()
 
 	self thread backspeed_watcher();
 
+	// give temp points to open the map
 	self.score = 500000;
-	if ( level.script == "nazi_zombie_factory" )
-	{
-		self.score = 650000;
-	}
-
-	wait 2;
 
 	if ( GetDvar( "st_open_doors" ) == "1" )
 	{
 		self thread maps\_strattester_util::open_doors();
+	}
+
+	// reset the points
+	self.score = 500000;
+	if ( level.script == "nazi_zombie_factory" )
+	{
+		self.score = 650000;
 	}
 }
 
@@ -119,42 +121,6 @@ backspeed_watcher()
 
 	level waittill("st_fixed_backspeed_changed");
 	self thread backspeed_watcher();
-}
-
-give_player_weapons()
-{
-    flag_wait( "all_players_connected" );
-	wait 0.05;
-    
-	if ( level.script == "nazi_zombie_prototype" )
-	{
-		self takeweapon( "zombie_colt" );
-		self giveweapon( "ray_gun" );
-		self giveweapon( "m2_flamethrower_zombie" );
-		self switchtoweapon( "m2_flamethrower_zombie" );
-	}
-	else if ( level.script == "nazi_zombie_asylum" )
-	{
-		self takeweapon( "zombie_colt");
-		self giveweapon( "ray_gun");
-		self giveweapon( "m2_flamethrower_zombie" );
-		self switchtoweapon( "m2_flamethrower_zombie" );
-	}
-	else if ( level.script == "nazi_zombie_sumpf" )
-	{
-		self takeweapon( "zombie_colt" );
-		self giveweapon( "zombie_ppsh" );
-		self giveweapon( "tesla_gun" );
-		self switchtoweapon( "tesla_gun" );
-	}
-	else if ( level.script == "nazi_zombie_factory" )
-	{	
-		self takeweapon( "zombie_colt" );
-		self maps\_zombiemode_cymbal_monkey::player_give_cymbal_monkey(); // uncomment on riese strattester mod
-		self giveweapon( "zombie_shotgun_upgraded" );
-		self giveweapon( "zombie_thompson" );
-		self switchtoweapon( "zombie_thompson" );
-	}
 }
 
 calculate_zombie_health()
