@@ -70,7 +70,7 @@ open_doors()
             continue;
         }
 
-        if ( level.script == "nazi_zombie_asylum" && (doors[i].target == "auto134" || doors[i].target == "auto172" )) 
+        if ( doors[i].target == "auto134" || doors[i].target == "auto172" )
         {
             doors[i] notify( "trigger", self, true );
         }
@@ -142,7 +142,8 @@ clear_window( window )
 	}
 }
 
-seconds_to_string( seconds ) {
+seconds_to_string( seconds )
+{
 	hours = int( seconds / 3600 );
 	minutes = int( ( seconds - ( hours * 3600 ) ) / 60 );
 	seconds = seconds % 60;
