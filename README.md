@@ -35,9 +35,9 @@ Some features may require require a map restart.
 - Toggle the behavior of insta-kill rounds
 
 ## Building (For Modders)
-- Use [mod tools](https://mega.nz/#!5kwyCYYQ!Onn3s3SfJjrombt7b1lUOcFYAtzhg9T_X7c4SvJljbs) and the [UGX v1.1 launcher patch](https://mega.nz/file/N51xjLgI#ZhrvgwGOWnrodG12WlTZRYNiay-aQhOzmMejx9fC_ko)
-- Only select the scripts, do not select the menu files in the files list in the launcher!
-- Will automatically move the build iwd and fastfile to `%LocalAppData%/Activision/CoDWaW/mods`
+1. Clone the repo to the root of your World at War mod tools install
+2. Run `precompile.py` and select the map you want
+3. Use [mod tools](https://mega.nz/#!5kwyCYYQ!Onn3s3SfJjrombt7b1lUOcFYAtzhg9T_X7c4SvJljbs) and the [UGX v1.1 launcher patch](https://mega.nz/file/N51xjLgI#ZhrvgwGOWnrodG12WlTZRYNiay-aQhOzmMejx9fC_ko) to build, make sure to select the scripts individually in the file list, do not select the menu files!
 
 ## Credits
 - Wonder - Asking me to do this in the first place
