@@ -34,6 +34,11 @@ Some features may require require a map restart.
 - Set a round starting delay to navigate to where you need to start the round at game start
 - Toggle the behavior of insta-kill rounds
 
+## Building (For Modders)
+- Use [mod tools](https://mega.nz/#!5kwyCYYQ!Onn3s3SfJjrombt7b1lUOcFYAtzhg9T_X7c4SvJljbs) and the [UGX v1.1 launcher patch](https://mega.nz/file/N51xjLgI#ZhrvgwGOWnrodG12WlTZRYNiay-aQhOzmMejx9fC_ko)
+- Only select the scripts, do not select the menu files in the files list in the launcher!
+- Will automatically move the build iwd and fastfile to `%LocalAppData%/Activision/CoDWaW/mods`
+
 ## Credits
 - Wonder - Asking me to do this in the first place
 - JBShady - WAW Remastered/Code references
