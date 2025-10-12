@@ -13,7 +13,7 @@ total_timer_hud()
 	while ( 1 )
 	{
 		level.game_time++;
-		SetDvar( "st_total_timer_value", maps\_strattester_util::seconds_to_string( level.game_time ) );
+		SetDvar( "st_total_timer_value", maps\_strattester_util::format_seconds( level.game_time ) );
 		wait 1;
 	}
 }
@@ -32,7 +32,7 @@ round_timer_hud()
 		while ( 1 )
 		{
 			level.round_time = int( GetTime() / 1000 ) - level.current_round_start_time;
-			SetDvar( "st_round_timer_value", maps\_strattester_util::seconds_to_string( level.round_time ) );
+			SetDvar( "st_round_timer_value", maps\_strattester_util::format_seconds( level.round_time ) );
 			wait 0.5;
 		}
 	}

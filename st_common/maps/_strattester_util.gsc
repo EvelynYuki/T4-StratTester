@@ -21,6 +21,7 @@ turn_on_power()
         elec_trig notify( "trigger", host );
     }
 
+    // on der riese, open up pack a punch
     if ( level.script == "nazi_zombie_prototype" )
     {
         level thread open_pap();
@@ -30,7 +31,7 @@ turn_on_power()
 open_pap()
 {
     // link teleporters
-    trigger = getent( "trigger_teleport_core", "targetname" );
+    trigger = GetEnt( "trigger_teleport_core", "targetname" );
     wait 0.5;
     for ( i = 0; i < 3; i++ )
     {
@@ -73,35 +74,35 @@ give_weapons()
 {
 	if ( level.script == "nazi_zombie_prototype" )
 	{
-		self takeweapon( "zombie_colt" );
-		self giveweapon( "ray_gun" );
-		self giveweapon( "m2_flamethrower_zombie" );
-		self switchtoweapon( "m2_flamethrower_zombie" );
+		self TakeWeapon( "zombie_colt" );
+		self GiveWeapon( "ray_gun" );
+		self GiveWeapon( "m2_flamethrower_zombie" );
+		self SwitchToWeapon( "m2_flamethrower_zombie" );
 	}
 	else if ( level.script == "nazi_zombie_asylum" )
 	{
-		self takeweapon( "zombie_colt");
-		self giveweapon( "ray_gun");
-		self giveweapon( "m2_flamethrower_zombie" );
-		self switchtoweapon( "m2_flamethrower_zombie" );
+		self TakeWeapon( "zombie_colt");
+		self GiveWeapon( "ray_gun");
+		self GiveWeapon( "m2_flamethrower_zombie" );
+		self SwitchToWeapon( "m2_flamethrower_zombie" );
 	}
 	else if ( level.script == "nazi_zombie_sumpf" )
 	{
-		self takeweapon( "zombie_colt" );
-		self giveweapon( "zombie_ppsh" );
-		self giveweapon( "tesla_gun" );
-		self switchtoweapon( "tesla_gun" );
+		self TakeWeapon( "zombie_colt" );
+		self GiveWeapon( "zombie_ppsh" );
+		self GiveWeapon( "tesla_gun" );
+		self SwitchToWeapon( "tesla_gun" );
 	}
 	else if ( level.script == "nazi_zombie_factory" )
 	{	
-		self takeweapon( "zombie_colt" );
+		self TakeWeapon( "zombie_colt" );
         
         // stubbed on all maps except der riese
 		self maps\_zombiemode_cymbal_monkey::player_give_cymbal_monkey();
 
-		self giveweapon( "zombie_shotgun_upgraded" );
-		self giveweapon( "zombie_thompson" );
-		self switchtoweapon( "zombie_thompson" );
+		self GiveWeapon( "zombie_shotgun_upgraded" );
+		self GiveWeapon( "zombie_thompson" );
+		self SwitchToWeapon( "zombie_thompson" );
 	}
 }
 
@@ -137,7 +138,7 @@ get_current_zone()
 
 open_doors()
 {
-    doors = getentarray( "zombie_door", "targetname" );
+    doors = GetEntArray( "zombie_door", "targetname" );
     for ( i = 0; i < doors.size; i++ )
     {
         doors[i] notify( "trigger", self, true );
@@ -151,7 +152,7 @@ open_doors()
         wait 0.05;
     }
 
-    debris = getentarray( "zombie_debris", "targetname" );
+    debris = GetEntArray( "zombie_debris", "targetname" );
     for ( i = 0; i < debris.size; i++ )
     {
         if ( level.script == "nazi_zombie_prototype" && debris[i].target == "upstairs_blocker" ) continue;
@@ -168,7 +169,7 @@ open_doors()
 
 break_all_barriers()
 {
-    window_boards = getstructarray( "exterior_goal", "targetname" );
+    window_boards = GetStructArray( "exterior_goal", "targetname" );
     for ( i = 0; i < window_boards.size; i++ )
     {
         thread clear_window( window_boards[i] );
@@ -210,7 +211,7 @@ clear_window( window )
 	}
 }
 
-seconds_to_string( seconds )
+format_seconds( seconds )
 {
 	hours = int( seconds / 3600 );
 	minutes = int( ( seconds - ( hours * 3600 ) ) / 60 );
