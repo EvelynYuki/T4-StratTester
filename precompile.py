@@ -39,7 +39,7 @@ def main():
         print("Invalid choice.")
         return
 
-    print(f"\nPreprocessing for {map_name} ({map_id})…")
+    print(f"\nPreprocessing for {map_name} ({map_id})")
 
     mod_target = os.path.join(MODS_DIR, f"{map_id}_strattester")
 
