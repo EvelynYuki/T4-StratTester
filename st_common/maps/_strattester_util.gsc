@@ -20,6 +20,29 @@ turn_on_power()
     {
         elec_trig notify( "trigger", host );
     }
+
+    if ( level.script == "nazi_zombie_prototype" )
+    {
+        level thread open_pap();
+    }
+}
+
+open_pap()
+{
+    // link teleporters
+    trigger = getent( "trigger_teleport_core", "targetname" );
+    wait 0.5;
+    for ( i = 0; i < 3; i++ )
+    {
+        while ( level.is_cooldown )
+        {
+            wait 0.05;
+        }
+
+        level.teleporter_pad_trig[ i ] notify( "trigger" );
+        wait 0.05;
+        trigger notify( "trigger" );
+    }
 }
 
 give_perks()
@@ -40,27 +63,40 @@ give_perks()
         if ( level.script == "nazi_zombie_sumpf" && perk == "specialty_quickrevive" ) continue;
         if ( level.script == "nazi_zombie_sumpf" && perk == "specialty_rof" ) continue;
 
+        if ( level.script == "nazi_zombie_factory" && perk == "specialty_quickrevive" ) continue;
+
         vending_triggers[i] notify( "trigger", self );
     }
 }
 
 get_current_zone()
 {
-    // zkeys = GetArrayKeys( level.zones );
-    // zone_name = undefined;
-    // for ( i = 0; i < zkeys.size; i++ )
-    // {
-    //     zone = zkeys[i];
-    //     in_zone = player_in_zone(zone);
+    if ( level.script == "nazi_zombie_prototype" || level.script == "nazi_zombie_asylum" )
+    {
+        return "None";
+    }
 
-    //     if (in_zone)
-    //     {
-    //         zone_name = zone;
-    //         break;
-    //     }
-    // }
+    zkeys = GetArrayKeys( level.zones );
+    zone_name = "";
+
+    if ( !IsDefined( zkeys ) )
+    {
+        return "None";
+    }
     
-    return "No Zones";
+    for ( i = 0; i < zkeys.size; i++ )
+    {
+        zone = zkeys[i];
+        in_zone = maps\_zombiemode_zone_manager::player_in_zone( zone );
+
+        if ( in_zone )
+        {
+            zone_name = zone;
+            break;
+        }
+    }
+    
+    return zone_name;
 }
 
 open_doors()
@@ -138,7 +174,8 @@ clear_window( window )
 	}
 }
 
-seconds_to_string( seconds ) {
+seconds_to_string( seconds )
+{
 	hours = int( seconds / 3600 );
 	minutes = int( ( seconds - ( hours * 3600 ) ) / 60 );
 	seconds = seconds % 60;
