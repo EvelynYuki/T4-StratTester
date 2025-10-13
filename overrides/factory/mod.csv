@@ -12,7 +12,9 @@ rawfile,maps/_strat_tester_util.gsc
 
 // map specific scripts
 rawfile,maps/_zombiemode_blockers_new.gsc
+rawfile,maps/_zombiemode_cymbal_monkey.gsc
 rawfile,maps/_zombiemode_dogs.gsc
 rawfile,maps/_zombiemode_perks.gsc
+rawfile,maps/_zombiemode_powerups.gsc
 rawfile,maps/_zombiemode_spawner.gsc
 rawfile,maps/_zombiemode.gsc
