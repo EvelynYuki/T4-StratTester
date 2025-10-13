@@ -1,0 +1,18 @@
+// menus
+menufile,ui/main.menu
+menufile,ui/options_game_pc.menu
+menufile,ui_mp/leftside_options.inc
+menufile,ui/hud.txt
+menufile,ui/strat_tester.menu
+
+// strat tester
+rawfile,maps/_strattester.gsc
+rawfile,maps/_strattester_hud.gsc
+rawfile,maps/_strattester_util.gsc
+
+// map specific scripts
+rawfile,maps/_zombiemode_blockers_new.gsc
+rawfile,maps/_zombiemode_dogs.gsc
+rawfile,maps/_zombiemode_perks.gsc
+rawfile,maps/_zombiemode_spawner.gsc
+rawfile,maps/_zombiemode.gsc
