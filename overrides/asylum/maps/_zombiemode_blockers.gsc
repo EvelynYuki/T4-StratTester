@@ -11,7 +11,7 @@ init()
 	//designed by prod
 	set_zombie_var( "rebuild_barrier_cap_per_round", 500 );
 	//////////////////////////////////////////
-}
+} 
 
 init_blockers()
 {
@@ -117,8 +117,9 @@ door_init()
 	}
 
 	self set_hint_string( self, "default_buy_door_" + cost );
-	self SetCursorHint( "HINT_NOICON" ); 	
+	self SetCursorHint( "HINT_NOICON" ); 
 	self UseTriggerRequireLookAt();
+
 	self thread door_think(); 
 }
 
@@ -258,7 +259,6 @@ door_think()
 			else // Not enough money
 			{
 				play_sound_at_pos( "no_purchase", self.door.origin );
-				// who thread maps\_zombiemode_perks::play_no_money_perk_dialog();
 			}
 		}
 	}
@@ -311,7 +311,9 @@ debris_init()
 		flag_init( self.script_flag ); 
 	}
 
+
 	self UseTriggerRequireLookAt();
+
 	self thread debris_think(); 
 }
 
@@ -337,7 +339,7 @@ debris_think()
 	{
 		self waittill( "trigger", who, force ); 
 
-		if (IsDefined(force) && force == false)
+		if ( IsDefined( force ) && force == false )
 		{
 			if( !who UseButtonPressed() )
 			{
@@ -430,7 +432,6 @@ debris_think()
 			else
 			{
 				play_sound_at_pos( "no_purchase", self.origin );
-				// who thread maps\nazi_zombie_sumpf_blockers::play_no_money_purchase_dialog();
 			}
 		}
 	}
@@ -690,8 +691,7 @@ blocker_trigger_think()
 			//TUEY Play the sounds
 			chunk play_sound_on_ent( "rebuild_barrier_piece" );
 	
-			self thread replace_chunk( chunk );
-			
+			self thread replace_chunk( chunk ); 
 	
 			if( IsDefined( self.clip ) )
 			{
@@ -708,7 +708,7 @@ blocker_trigger_think()
 			{
 				break;
 			}
-
+	
 			if ( !IsDefined( player.rebuild_barrier_reward ) )
 			{
 				player.rebuild_barrier_reward = 0;
@@ -719,13 +719,8 @@ blocker_trigger_think()
 			if( player.rebuild_barrier_reward < level.zombie_vars["rebuild_barrier_cap_per_round"] )
 			{
 				player maps\_zombiemode_score::add_to_player_score( cost );
-				
 			}
-			// general contractor achievement for dlc 2. keep track of how many board player repaired.
-			if(IsDefined(player.board_repair))
-			{
-				player.board_repair += 1;
-			}
+	
 			if( all_chunks_intact( self.barrier_chunks ) )
 			{
 				trigger Delete(); 
@@ -909,13 +904,13 @@ replace_chunk( chunk )
 			wait( 0.2 ); 
 		}
 
+		
+	
 
 		chunk MoveTo( chunk.og_origin, 0.15, 0.1 ); 
 		chunk waittill( "movedone" ); 
-	
 	}
-	chunk.target_by_zombie = undefined;
-	chunk.successfully_destroyed = undefined;
+
 	chunk.destroyed = false; 
 
 	sound = "barrier_rebuild_slam";

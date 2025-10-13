@@ -2,11 +2,13 @@ import os
 import subprocess
 import shutil
 
-MAPS = {
-    "Nacht Der Untoten":    "nacht",
-    "Verruckt":             "verruckt",
-    "Shi No Numa":          "shino",
-    "Der Riese":            "der",
+VERSION = "2.0"
+
+MOD_NAMES = {
+    "Nacht Der Untoten":    "prototype",
+    "Verruckt":             "asylum",
+    "Shi No Numa":          "sumpf",
+    "Der Riese":            "factory",
 }
 
 CWD = os.path.dirname(os.path.abspath(__file__))
@@ -19,8 +21,8 @@ MOD_LANGUAGE = "english"
 ZONE_DIR = os.path.join(CWD, "..", "zone", MOD_LANGUAGE)
 MOD_FF_PATH = os.path.join(ZONE_DIR, "mod.ff")
 
-COMMON_DIR = os.path.join(CWD, "st_common")
-OVERRIDES_DIR = os.path.join(CWD, "st_overrides")
+COMMON_DIR = os.path.join(CWD, "common")
+OVERRIDES_DIR = os.path.join(CWD, "overrides")
 
 LOCALAPPDATA = os.environ.get("LOCALAPPDATA") or ""
 PLUTO_MODS_DIR = os.path.join(LOCALAPPDATA, "Plutonium", "storage", "t4", "mods")
@@ -73,14 +75,14 @@ def generate_iwd_listfile(mod_folder_name):
 
 def build_iwd(mod_folder_name):
     mod_path = os.path.join(MODS_DIR, mod_folder_name)
-    iwd_path = os.path.join(mod_path, f"{mod_folder_name}.iwd")
+    iwd_path = os.path.join(mod_path, f"mod.iwd")
 
     # delete existing iwd of the same name
     if os.path.exists(iwd_path):
         os.remove(iwd_path)
     
     listfile_path = generate_iwd_listfile(mod_folder_name)
-    print(f"Building IWD {iwd_path} from list {listfile_path}")
+    print(f"Building mod.iwd")
     
     # the launcher uses 7zip to make iwds, as i expected
     # just copied the command from the launcher console
@@ -106,30 +108,30 @@ def move_to_pluto(mod_folder_name):
         
     mod_path = os.path.join(MODS_DIR, mod_folder_name)
     ff_path = os.path.join(mod_path, "mod.ff")
-    iwd_path = os.path.join(mod_path, f"{mod_folder_name}.iwd")
+    iwd_path = os.path.join(mod_path, f"mod.iwd")
     
-    # create it and then copy mod.ff and the iwd to it
+    # create it and then copy mod.ff and mod.iwd to it
     os.makedirs(pluto_mod_folder, exist_ok=True)
     shutil.copy2(ff_path, pluto_mod_folder)
     shutil.copy2(iwd_path, pluto_mod_folder)
 
 def main():
-    print("Which mod do you want to build?\n")
-    for i, (name, key) in enumerate(MAPS.items(), start=1):
+    print("Which strat tester mod do you want to build?\n")
+    for i, (name, key) in enumerate(MOD_NAMES.items(), start=1):
         print(f"{i}. {name} ({key})")
 
     choice = input("\nEnter number: ").strip()
     try:
         id = int(choice) - 1
-        map_name, map_id = list(MAPS.items())[id]
+        map_name, map_id = list(MOD_NAMES.items())[id]
     except (ValueError, IndexError):
         print("Invalid choice.\n")
         return
     
     # "nacht_strat_tester"
-    mod_folder_name = f"{map_id}_strat_tester"
+    mod_folder_name = f"^5Strat Tester ^2- v{VERSION} - ^3{map_name}"
     mod_target = os.path.join(MODS_DIR, mod_folder_name)
-    print(f"Preprocessing for {map_name} ({map_id})\n")
+    print(f"Preprocessing {mod_folder_name}\n")
 
     if os.path.exists(mod_target):
         shutil.rmtree(mod_target)

@@ -392,7 +392,7 @@ debris_think()
 	{
 		self waittill( "trigger", who, force ); 
 
-		if (IsDefined(force) && force == false)
+		if ( IsDefined( force ) && force == false )
 		{
 			if( !who UseButtonPressed() )
 			{

@@ -11,7 +11,7 @@ init()
 	//designed by prod
 	set_zombie_var( "rebuild_barrier_cap_per_round", 500 );
 	//////////////////////////////////////////
-} 
+}
 
 init_blockers()
 {
@@ -20,7 +20,7 @@ init_blockers()
 
 	for( i = 0; i < level.exterior_goals.size; i++ )
 	{
-		level.exterior_goals[i] thread blocker_init();
+		level.exterior_goals[i] thread blocker_init(); 
 	}
 
 	// DOORS ----------------------------------------------------------------------------- //
@@ -57,14 +57,7 @@ door_init()
 
 	// Figure out what kind of door we are
 	targets = GetEntArray( self.target, "targetname" ); 
-		
-	
-	//CHRIS_P - added script_flag support for doors as well
-	if( isDefined(self.script_flag) && !IsDefined( level.flag[self.script_flag] ) ) 
-	{
-		flag_init( self.script_flag ); 
-	}	
-	door = targets[0]; 
+
 	if( targets.size == 1 )
 	{
 		door = targets[0]; 
@@ -88,27 +81,9 @@ door_init()
 				self.pieces = targets; 
 			}
 		}
-		
-		//chris_p
-		if(isDefined(door.script_string) && door.script_string == "slide_apart")
-		{
-			self.type = "slide_apart";
-			
-			for(i=0;i<targets.size;i++)
-			{
-				targets[i] disconnectpaths();
-			}
-			
-			
-			self.doors = targets;
-			self.door = targets[0];						
-			
-		}
-		
-				
 	}
 
-	//AssertEx( IsDefined( self.type ), "You must determine how this door opens. Specify script_angles, script_vector, or a script_noteworthy... Door at: " + self.origin ); 
+	AssertEx( IsDefined( self.type ), "You must determine how this door opens. Specify script_angles, script_vector, or a script_noteworthy... Door at: " + self.origin ); 
 
 	cost = 1000;
 	if( IsDefined( self.zombie_cost ) )
@@ -134,12 +109,7 @@ door_think()
 	{
 		self waittill( "trigger", who, force ); 
 
-		if(isDefined(self.script_noteworthy) && self.script_noteworthy == "electric_door")
-		{
-			return;
-		}
-
-		if ( IsDefined(force) && force == false )
+		if ( IsDefined( force ) && force == false )
 		{
 			if( !who UseButtonPressed() )
 			{
@@ -193,59 +163,11 @@ door_think()
 					self.door MoveTo( self.door.origin + self.door.script_vector, time, time * 0.25, time * 0.25 ); 
 					self.door thread door_solid_thread();
 				}
-				
-				else if( self.type == "slide_apart")
-				{
-					
-					for(i=0;i<self.doors.size;i++)
-					{
-						self.doors[i] NotSolid(); 
-					
-						time = 1; 
-						if( IsDefined( self.doors[i].script_transition_time ) )
-						{
-							time = self.doors[i].script_transition_time; 
-						}
-					
-						play_sound_at_pos( "door_slide_open", self.doors[i].origin );
-						
-						if(isDefined(self.clip) )
-						{
-							if( self.clip == self.doors[i])
-							{
-								self.doors[i] connectpaths();
-							}
-						}
-						else
-						{
-							self.doors[i] connectpaths();
-						}
-						
-						if(isDefined(self.doors[i].script_vector))
-						{
-							self.doors[i] MoveTo( self.doors[i].origin + self.doors[i].script_vector, time, time * 0.25, time * 0.25 ); 
-							self.doors[i] thread door_solid_thread();
-						}
-						wait(randomfloat(.15));						
-					}
-					
-				}
 	
-				//Chris_P - just in case no spawners are targetted
-				if(isDefined(self.door.target))
-				{
-					// door needs to target new spawners which will become part
-					// of the level enemy array
-					self.door add_new_zombie_spawners(); 
-				}
-				
-				//CHRIS_P
-				//set any flags
-				if( IsDefined( self.script_flag ) )
-				{
-					flag_set( self.script_flag );
-				}				
-				
+				// door needs to target new spawners which will become part
+				// of the level enemy array
+				self.door add_new_zombie_spawners(); 
+	
 				// get all trigs, we might want a trigger on both sides
 				// of some junk sometimes
 				all_trigs = getentarray( self.target, "target" ); 
@@ -306,11 +228,10 @@ debris_init()
 	self set_hint_string( self, "default_buy_debris_" + cost );
 	self SetCursorHint( "HINT_NOICON" ); 
 
-	if( isdefined (self.script_flag)  && !IsDefined( level.flag[self.script_flag] ) )
+	if( !IsDefined( level.flag[self.script_flag] ) )
 	{
 		flag_init( self.script_flag ); 
 	}
-
 
 	self UseTriggerRequireLookAt();
 
@@ -319,27 +240,11 @@ debris_init()
 
 debris_think()
 {
-	
-	
-	//this makes the script_model not-solid ( for asylum only! )
-	if(level.script == "nazi_zombie_asylum")
-	{
-		ents = getentarray( self.target, "targetname" ); 
-		for( i = 0; i < ents.size; i++ )
-		{	
-			if( IsDefined( ents[i].script_linkTo ) )
-			{
-				ents[i] notsolid();
-			}
-		}
-	}
-		
-	
 	while( 1 )
 	{
 		self waittill( "trigger", who, force ); 
 
-		if (IsDefined(force) && force == false)
+		if ( IsDefined( force ) && force == false )
 		{
 			if( !who UseButtonPressed() )
 			{
@@ -375,9 +280,6 @@ debris_think()
 				{	
 					junk[i] connectpaths(); 
 					junk[i] add_new_zombie_spawners(); 
-					
-	
-					level notify ("junk purchased");
 	
 					if( IsDefined( junk[i].script_noteworthy ) )
 					{
@@ -421,7 +323,6 @@ debris_think()
 					if( IsDefined( move_ent ) )
 					{
 						move_ent waittill( "movedone" );
-						move_ent notsolid();
 					}
 	
 					clip Delete();
@@ -440,11 +341,9 @@ debris_think()
 debris_move( struct )
 {
 	self script_delay();
-	//chrisp - prevent playerse from getting stuck on the stuff
-	self notsolid();
-	
+
 	self play_sound_on_ent( "debris_move" );
-	playsoundatposition ("lightning_l", self.origin);
+
 	if( IsDefined( self.script_firefx ) )
 	{
 		PlayFX( level._effect[self.script_firefx], self.origin );
@@ -477,20 +376,18 @@ debris_move( struct )
 	self RotateTo( struct.angles, time * 0.75 );
 
 	self waittill( "movedone" );
-
 	self play_sound_on_entity ("couch_slam");
-//	self playloopsound ("couch_loop");
-//	self delete();
+	self play_loopsound_on_ent( "debris_hover_loop" );
+
 	if( IsDefined( self.script_fxid ) )
 	{
 		PlayFX( level._effect[self.script_fxid], self.origin );
-		playsoundatposition("zombie_spawn", self.origin); //just playing the zombie_spawn sound when it deletes the blocker because it matches the particle.
 	}
 
-//	if( IsDefined( self.script_delete ) )
-//	{
+	if( IsDefined( self.script_delete ) )
+	{
 		self Delete();
-//	}
+	}
 }
 
 //
@@ -630,15 +527,7 @@ blocker_trigger_think()
 	while( 1 )
 	{
 		trigger waittill( "trigger", player ); 
-		if(player hasperk("specialty_fastreload"))
-		{	
-			level.sleightperk = true;
-		}
-		else
-		{
-			level.sleightperk = false;
 
-		}
 		wait( 0.4 );
 
 		while( 1 )
@@ -708,12 +597,12 @@ blocker_trigger_think()
 			{
 				break;
 			}
-	
+
 			if ( !IsDefined( player.rebuild_barrier_reward ) )
 			{
 				player.rebuild_barrier_reward = 0;
 			}
-
+	
 			// set the score
 			player.rebuild_barrier_reward += cost;
 			if( player.rebuild_barrier_reward < level.zombie_vars["rebuild_barrier_cap_per_round"] )
@@ -758,17 +647,12 @@ rebuild_barrier_reward_reset()
 	self.rebuild_barrier_reward = 0;
 }
 
-remove_chunk( chunk, node, destroy_immediately )
+remove_chunk( chunk, node )
 {
 	chunk play_sound_on_ent( "break_barrier_piece" );
 	
 	chunk NotSolid();
 
-	if ( isdefined( destroy_immediately ) && destroy_immediately)
-	{
-		chunk.destroyed = true;
-	}
-	
 	fx = "wood_chunk_destory";
 	if( IsDefined( self.script_fxid ) )
 	{
@@ -833,11 +717,6 @@ remove_chunk( chunk, node, destroy_immediately )
 		ent Delete(); 
 	}
 
-	if (isdefined( destroy_immediately ) && destroy_immediately)
-	{
-		return;
-	}
-
 	chunk.destroyed = true;
 
 	if( all_chunks_destroyed( node.barrier_chunks ) )
@@ -868,16 +747,7 @@ replace_chunk( chunk )
 {
 	if( IsDefined( chunk.og_origin ) )
 	{
-
-		if(level.sleightperk == true)
-		{	
-			time = 0.05;
-		//	iprintlnbold("faster build");
-		}
-		else
-		{		
-			time = 0.1 + RandomFloat( 0.2 ); 
-		}
+		time = 0.1 + RandomFloat( 0.2 ); 
 
 		chunk Show();
 
@@ -893,19 +763,7 @@ replace_chunk( chunk )
 		chunk MoveTo( only_z, time, 0, time * 0.25 ); 
 		chunk RotateTo( ( 0, 0, 0 ), time + 0.25 ); 
 		chunk waittill( "rotatedone" ); 
-		
-		if(level.sleightperk == true)
-		{	
-			//wait(0.1);
-			
-		}
-		else
-		{		
-			wait( 0.2 ); 
-		}
-
-		
-	
+		wait( 0.2 ); 
 
 		chunk MoveTo( chunk.og_origin, 0.15, 0.1 ); 
 		chunk waittill( "movedone" ); 

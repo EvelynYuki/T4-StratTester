@@ -7,7 +7,7 @@
 
 #using_animtree( "generic_human" ); 
 
-main(init_zombie_spawner_name)
+main()
 {
 	precache_shaders();
 	precache_models();
@@ -18,81 +18,47 @@ main(init_zombie_spawner_name)
 	init_strings();
 	init_levelvars();
 	init_animscripts();
-	init_sounds();
+	init_sounds(); 
 	init_shellshocks();
 	init_flags();
 
-	//Limit zombie to 24 max, must have for network purposes
-	SetAILimit( 24 );
-	// the initial spawners
-	if( !IsDefined( init_zombie_spawner_name) )
-	{
-		level.enemy_spawns = 		getEntArray( "zombie_spawner_init", 	"targetname" ); 
-	}
-	else
-	{
-		level.enemy_spawns = 		getEntArray( init_zombie_spawner_name, 	"targetname" ); 
-	}
+	// for dogs
+	//animscripts\dog_init::initDogAnimations();
 
-	level.zombie_rise_spawners = [];
+	// the initial spawners
+	level.enemy_spawns = 		getEntArray( "zombie_spawner_init", 	"targetname" ); 
+	level.enemy_dog_spawns = 	getEntArray( "zombie_spawner_dog_init", "targetname" ); 
 
 	//maps\_destructible_type94truck::init(); 
 
 	level.custom_introscreen = ::zombie_intro_screen; 
-	level.custom_intermission = ::player_intermission; 
 	level.reset_clientdvars = ::onPlayerConnect_clientDvars;
 
 	init_fx(); 
-
 
 	// load map defaults
 	maps\_load::main();
 
 	level.hudelem_count = 0;
 	// Call the other zombiemode scripts
-	if( level.script == "nazi_zombie_sumpf" )
-	{
-		maps\_zombiemode_weapons_sumpf::init();
-	}
-	else
-	{
-		maps\_zombiemode_weapons::init();
-	}
-	maps\_zombiemode_blockers_new::init();
+	maps\_zombiemode_weapons::init();
+	maps\_zombiemode_blockers::init();
 	maps\_zombiemode_spawner::init();
 	maps\_zombiemode_powerups::init();
 	maps\_zombiemode_radio::init();	
-	maps\_zombiemode_perks::init();
-	maps\_zombiemode_tesla::init();
-	maps\_zombiemode_dogs::init();
-	maps\_zombiemode_bowie::bowie_init();
-	maps\_zombiemode_cymbal_monkey::init();
-	maps\_zombiemode_betty::init();
-	maps\_zombiemode_timer::init();
-	maps\_zombiemode_auto_turret::init();
-	
-	/#
-	maps\_zombiemode_devgui::init();
-	#/
 
+/#
+	maps\_zombiemode_devgui::init();
+#/
 	init_utility();
 
 	// register a client system...
 	maps\_utility::registerClientSys("zombify");
 
-//	level thread coop_player_spawn_placement();
+	level thread coop_player_spawn_placement();
 
 	// zombie ai and anim inits
 	init_anims(); 
-
-	if( isDefined( level.custom_ai_type ) )
-	{
-		for( i = 0; i < level.custom_ai_type.size; i++ )
-		{
-			[[ level.custom_ai_type[i] ]]();
-		}
-	}
-	
 
 	// Sets up function pointers for animscripts to refer to
 	level.playerlaststand_func = ::player_laststand;
@@ -101,15 +67,7 @@ main(init_zombie_spawner_name)
 	level.global_damage_func_ads = maps\_zombiemode_spawner::zombie_damage_ads;
 	level.overridePlayerKilled = ::player_killed_override;
 	level.overridePlayerDamage = ::player_damage_override;
-	
-	level.melee_miss_func = maps\_zombiemode::zombiemode_melee_miss;
 
-	if( !IsDefined( level.Player_Spawn_func ) )
-	{
-		level.Player_Spawn_func = ::coop_player_spawn_placement;
-	}
-	
-	level thread [[level.Player_Spawn_func]]();
 	// used to a check in last stand for players to become zombies
 	level.is_zombie_level = true; 
 	level.player_becomes_zombie = ::zombify_player; 
@@ -127,26 +85,21 @@ main(init_zombie_spawner_name)
 
 	flag_wait( "all_players_connected" ); 
 
-	bbPrint( "sessions: mapname %s gametype zom isserver 1", level.script );
-
-	
-	
 	//thread zombie_difficulty_ramp_up(); 
 
 	// Start the Zombie MODE!
-	level thread end_game();
 	level thread round_start();
 	level thread players_playing();
-	if ( IsDefined( level.crawlers_enabled ) && level.crawlers_enabled == 1 )
-	{
-		level thread crawler_round_tracker();
-	}
+	level thread check_for_jugg_perk();
 
 	//chrisp - adding spawning vo 
 	level thread spawn_vo();
 	
 	//add ammo tracker for VO
 	level thread track_players_ammo_count();
+	
+	//no more dogs for now
+	//level thread dog_round_tracker();
 
 	//level thread prevent_near_origin();
 
@@ -161,20 +114,8 @@ main(init_zombie_spawner_name)
 	//	wait( 3 );
 	//	level thread intermission();
 	//	thread testing_spawner_bug();
-
-	if(!IsDefined(level.eggs) )
-	{
-		level.eggs = 0;
-	}
 }
 
-zombiemode_melee_miss()
-{
-	if( isDefined( self.enemy.curr_pay_turret ) )
-	{
-		self.enemy DoDamage( (60 / GetDvarFloat("player_damageMultiplier")), self.origin, self, self );
-	}
-}
 
 /*------------------------------------
 chrisp - adding vo to track players ammo
@@ -187,10 +128,6 @@ track_players_ammo_count()
 	{
 		level.player_ammo_low = 0;
 	}	
-	if(!IsDefined(level.player_ammo_out))
-	{
-		level.player_ammo_out = 0;
-	}
 	while(1)
 	{
 		players = get_players();
@@ -198,18 +135,15 @@ track_players_ammo_count()
 		{
 	
 			weap = players[i] getcurrentweapon();
-			//iprintln("current weapon: " + weap);
-			//iprintlnbold(weap);
 			//Excludes all Perk based 'weapons' so that you don't get low ammo spam.
-			if(!isDefined(weap) || weap == "none" || weap == "zombie_perk_bottle_doubletap" || weap == "zombie_perk_bottle_jugg" || weap == "zombie_perk_bottle_revive" || weap == "zombie_perk_bottle_sleight" || weap == "mine_bouncing_betty" || weap == "syrette" || weap == "zombie_knuckle_crack" || weap == "zombie_bowie_flourish" )
+			if(!isDefined(weap) || weap == "none" || weap == "zombie_perk_bottle_doubletap" || weap == "zombie_perk_bottle_jugg" || weap == "zombie_perk_bottle_revive" || weap == "zombie_perk_bottle_sleight" || weap == "mine_bouncing_betty" || weap == "syrette")
 			{
 				continue;
 			}
-			//iprintln("checking ammo for " + weap);
 			if ( players[i] GetAmmoCount( weap ) > 5)
 			{
 				continue;
-			}		
+			}
 			if ( players[i] maps\_laststand::player_is_in_laststand() )
 			{				
 				continue;
@@ -219,24 +153,12 @@ track_players_ammo_count()
 				if (level.player_ammo_low == 0)
 				{
 					level.player_ammo_low = 1;
-					players[i] thread add_low_ammo_dialog();		
-					players[i] thread ammo_dialog_timer();
-					level waittill("send_dialog_reminder");
+					players[i] thread do_player_vo("vox_ammo_low", 5);		
+					//put in this wait to keep the game from spamming about being low on ammo.
+					wait(20);
 					level.player_ammo_low = 0;
 				}
 	
-			}
-			else if (players[i] GetAmmoCount( weap ) == 0)
-			{	
-				if(!isDefined(weap) || weap == "none")
-				{
-					continue;	
-				}				
-				level.player_ammo_out = 1;
-				players[i] thread add_no_ammo_dialog( weap );
-				//put in this wait to keep the game from spamming about being low on ammo.
-				wait(20);
-				level.player_ammo_out = 0;												
 			}
 			else
 			{
@@ -246,88 +168,7 @@ track_players_ammo_count()
 		wait(.5);
 	}	
 }
-ammo_dialog_timer()
-{
-	level endon ("ammo_out");
-	while(1)
-	{
-		wait(20);
-		level notify ("send_dialog_reminder");	
-		
-	}	
-	
-}
-add_low_ammo_dialog()
-{
-	index = maps\_zombiemode_weapons::get_player_index(self);	
-	player_index = "plr_" + index + "_";
-	if(!IsDefined (self.vox_ammo_low))
-	{
-		num_variants = maps\_zombiemode_spawner::get_number_variants(player_index + "vox_ammo_low");
-		self.vox_ammo_low = [];
-		for(i=0;i<num_variants;i++)
-		{
-			self.vox_ammo_low[self.vox_ammo_low.size] = "vox_ammo_low_" + i;	
-		}
-		self.vox_ammo_low_available = self.vox_ammo_low;		
-	}	
-	sound_to_play = random(self.vox_ammo_low_available);
-	
-	self.vox_ammo_low_available = array_remove(self.vox_ammo_low_available,sound_to_play);
-	
-	if (self.vox_ammo_low_available.size < 1 )
-	{
-		self.vox_ammo_low_available = self.vox_ammo_low;
-	}
-			
-	self maps\_zombiemode_spawner::do_player_playdialog(player_index, sound_to_play, 0.25);	
-	
-	
-	
-}
-add_no_ammo_dialog( weap )
-{
-	self endon( "disconnect" );
 
-	// Let's pause here a couple of seconds to see if we're really out of ammo.
-	// If you take a weapon, there's a second or two where your current weapon
-	// will be set to no ammo while you switch to the new one.
-	wait(2);
-
-	curr_weap = self getcurrentweapon();
-	if ( !IsDefined(curr_weap) || curr_weap != weap || self GetAmmoCount( curr_weap ) != 0 )
-	{
-		// False alarm
-		return;
-	}
-
-
-	index = maps\_zombiemode_weapons::get_player_index(self);	
-	player_index = "plr_" + index + "_";
-	if(!IsDefined (self.vox_ammo_out))
-	{
-		num_variants = maps\_zombiemode_spawner::get_number_variants(player_index + "vox_ammo_out");
-		self.vox_ammo_out = [];
-		for(i=0;i<num_variants;i++)
-		{
-			self.vox_ammo_out[self.vox_ammo_out.size] = "vox_ammo_out_" + i;	
-		}
-		self.vox_ammo_out_available = self.vox_ammo_out;		
-	}	
-	sound_to_play = random(self.vox_ammo_out_available);
-	
-	self.vox_ammo_out_available = array_remove(self.vox_ammo_out_available,sound_to_play);
-	
-	if (self.vox_ammo_out_available.size < 1 )
-	{
-		self.vox_ammo_out_available = self.vox_ammo_out;
-	}
-
-	self maps\_zombiemode_spawner::do_player_playdialog(player_index, sound_to_play, 0.25);	
-	
-	
-	
-}
 /*------------------------------------
 audio plays when more than 1 player connects
 ------------------------------------*/
@@ -371,6 +212,8 @@ testing_spawner_bug()
 
 precache_shaders()
 {
+	precacheshader( "nazi_intro" ); 
+	precacheshader( "zombie_intro" ); 
 	PrecacheShader( "hud_chalk_1" );
 	PrecacheShader( "hud_chalk_2" );
 	PrecacheShader( "hud_chalk_3" );
@@ -501,7 +344,6 @@ init_sounds()
 init_levelvars()
 {
 	level.intermission = false;
-	level.dog_intermission = false;
 	level.zombie_total = 0;
 	level.no_laststandmissionfail = true;
 
@@ -522,9 +364,8 @@ init_levelvars()
 	set_zombie_var( "zombie_intermission_time", 		15 );
 
 	// Spawning
-	set_zombie_var( "zombie_spawn_delay", 				2 );
-
-	
+	set_zombie_var( "zombie_spawn_delay", 				3 );
+	set_zombie_var( "zombie_spawn_dog_delay", 			8 );
 
 	// AI 
 	set_zombie_var( "zombie_health_increase", 			100 );
@@ -592,9 +433,7 @@ init_dvars()
 		SetDvar( "magic_box_explore_only", "1" );
 	}
 
-	SetDvar( "revive_trigger_radius", "60" ); 
-
-	maps\_strat_tester::init_st_dvars();
+	maps\_strat_tester::init_dvars();
 }
 
 initZombieLeaderboardData()
@@ -608,36 +447,19 @@ initZombieLeaderboardData()
 	level.zombieLeaderboardStatVariable["nazi_zombie_asylum"]["timeinwave"] = "nz_asylum_timeinwave";
 	level.zombieLeaderboardStatVariable["nazi_zombie_asylum"]["totalpoints"] = "nz_asylum_totalpoints";
 
-	level.zombieLeaderboardStatVariable["nazi_zombie_sumpf"]["highestwave"] = "nz_sumpf_highestwave";
-	level.zombieLeaderboardStatVariable["nazi_zombie_sumpf"]["timeinwave"] = "nz_sumpf_timeinwave";
-	level.zombieLeaderboardStatVariable["nazi_zombie_sumpf"]["totalpoints"] = "nz_sumpf_totalpoints";
-
-	level.zombieLeaderboardStatVariable["nazi_zombie_factory"]["highestwave"] = "nz_factory_highestwave";
-	level.zombieLeaderboardStatVariable["nazi_zombie_factory"]["timeinwave"] = "nz_factory_timeinwave";
-	level.zombieLeaderboardStatVariable["nazi_zombie_factory"]["totalpoints"] = "nz_factory_totalpoints";
-
 	// Initializing Leaderboard Number
 	level.zombieLeaderboardNumber["nazi_zombie_prototype"]["waves"] = 13;
 	level.zombieLeaderboardNumber["nazi_zombie_prototype"]["points"] = 14;
 
 	level.zombieLeaderboardNumber["nazi_zombie_asylum"]["waves"] = 15;
 	level.zombieLeaderboardNumber["nazi_zombie_asylum"]["points"] = 16;
-
-	level.zombieLeaderboardNumber["nazi_zombie_sumpf"]["waves"] = 17;
-	level.zombieLeaderboardNumber["nazi_zombie_sumpf"]["points"] = 18;
-
-	level.zombieLeaderboardNumber["nazi_zombie_factory"]["waves"] = 19;
-	level.zombieLeaderboardNumber["nazi_zombie_factory"]["points"] = 20;
 }
-
 
 init_flags()
 {
+	flag_init("dog_round");
 	flag_init("spawn_point_override");
-	flag_init("electricity_on");
-	flag_init("crawler_round");
 }
-
 
 init_fx()
 {
@@ -653,15 +475,6 @@ init_fx()
 	level._effect["headshot"] 				= LoadFX( "impacts/flesh_hit_head_fatal_lg_exit" );
 	level._effect["headshot_nochunks"] 		= LoadFX( "misc/fx_zombie_bloodsplat" );
 	level._effect["bloodspurt"] 			= LoadFX( "misc/fx_zombie_bloodspurt" );
-	level._effect["tesla_head_light"]		= Loadfx( "maps/zombie/fx_zombie_tesla_neck_spurt");
-
-	level._effect["rise_burst_water"]		= LoadFx("maps/zombie/fx_zombie_body_wtr_burst");
-	level._effect["rise_billow_water"]	= LoadFx("maps/zombie/fx_zombie_body_wtr_billowing");
-	level._effect["rise_dust_water"]		= LoadFx("maps/zombie/fx_zombie_body_wtr_falling");
-
-	level._effect["rise_burst"]		= LoadFx("maps/mp_maps/fx_mp_zombie_hand_dirt_burst");
-	level._effect["rise_billow"]	= LoadFx("maps/mp_maps/fx_mp_zombie_body_dirt_billowing");
-	level._effect["rise_dust"]		= LoadFx("maps/mp_maps/fx_mp_zombie_body_dust_falling");	
 
 	// Flamethrower
 	level._effect["character_fire_pain_sm"]              		= loadfx( "env/fire/fx_fire_player_sm_1sec" );
@@ -670,8 +483,7 @@ init_fx()
 }
 
 // zombie specific anims
-
-init_standard_zombie_anims()
+init_anims()
 {
 	// deaths
 	level.scr_anim["zombie"]["death1"] 	= %ai_zombie_death_v1;
@@ -680,28 +492,29 @@ init_standard_zombie_anims()
 	level.scr_anim["zombie"]["death4"] 	= %ai_zombie_crawl_death_v2;
 
 	// run cycles
-	
 	level.scr_anim["zombie"]["walk1"] 	= %ai_zombie_walk_v1;
 	level.scr_anim["zombie"]["walk2"] 	= %ai_zombie_walk_v2;
 	level.scr_anim["zombie"]["walk3"] 	= %ai_zombie_walk_v3;
 	level.scr_anim["zombie"]["walk4"] 	= %ai_zombie_walk_v4;
-
+	level.scr_anim["zombie"]["walk5"] 	= %ai_zombie_walk_v6;
+	level.scr_anim["zombie"]["walk6"] 	= %ai_zombie_walk_v7;
+	level.scr_anim["zombie"]["walk7"] 	= %ai_zombie_walk_v8;
+	level.scr_anim["zombie"]["walk8"] 	= %ai_zombie_walk_v9;
+	
+	
 	level.scr_anim["zombie"]["run1"] 	= %ai_zombie_walk_fast_v1;
 	level.scr_anim["zombie"]["run2"] 	= %ai_zombie_walk_fast_v2;
 	level.scr_anim["zombie"]["run3"] 	= %ai_zombie_walk_fast_v3;
+	//level.scr_anim["zombie"]["run4"] 	= %ai_zombie_run_v1;
 	level.scr_anim["zombie"]["run4"] 	= %ai_zombie_run_v2;
 	level.scr_anim["zombie"]["run5"] 	= %ai_zombie_run_v4;
-	level.scr_anim["zombie"]["run6"] 	= %ai_zombie_run_v3;
-	//level.scr_anim["zombie"]["run4"] 	= %ai_zombie_run_v1;
 	//level.scr_anim["zombie"]["run6"] 	= %ai_zombie_run_v4;
 
 	level.scr_anim["zombie"]["sprint1"] = %ai_zombie_sprint_v1;
 	level.scr_anim["zombie"]["sprint2"] = %ai_zombie_sprint_v2;
-	level.scr_anim["zombie"]["sprint3"] = %ai_zombie_sprint_v1;
-	level.scr_anim["zombie"]["sprint4"] = %ai_zombie_sprint_v2;
 	//level.scr_anim["zombie"]["sprint3"] = %ai_zombie_sprint_v3;
-	//level.scr_anim["zombie"]["sprint3"] = %ai_zombie_sprint_v4;
-	//level.scr_anim["zombie"]["sprint4"] = %ai_zombie_sprint_v5;
+	level.scr_anim["zombie"]["sprint3"] = %ai_zombie_sprint_v4;
+	level.scr_anim["zombie"]["sprint4"] = %ai_zombie_sprint_v5;
 
 	// run cycles in prone
 	level.scr_anim["zombie"]["crawl1"] 	= %ai_zombie_crawl;
@@ -710,188 +523,90 @@ init_standard_zombie_anims()
 	level.scr_anim["zombie"]["crawl4"] 	= %ai_zombie_crawl_v3;
 	level.scr_anim["zombie"]["crawl5"] 	= %ai_zombie_crawl_v4;
 	level.scr_anim["zombie"]["crawl6"] 	= %ai_zombie_crawl_v5;
-	level.scr_anim["zombie"]["crawl_hand_1"] = %ai_zombie_walk_on_hands_a;
-	level.scr_anim["zombie"]["crawl_hand_2"] = %ai_zombie_walk_on_hands_b;
-
-
-
 	
 	level.scr_anim["zombie"]["crawl_sprint1"] 	= %ai_zombie_crawl_sprint;
 	level.scr_anim["zombie"]["crawl_sprint2"] 	= %ai_zombie_crawl_sprint_1;
 	level.scr_anim["zombie"]["crawl_sprint3"] 	= %ai_zombie_crawl_sprint_2;
 
-	if( !isDefined( level._zombie_melee ) )
-	{
-		level._zombie_melee = [];
-	}
-	if( !isDefined( level._zombie_walk_melee ) )
-	{
-		level._zombie_walk_melee = [];
-	}
-	if( !isDefined( level._zombie_run_melee ) )
-	{
-		level._zombie_run_melee = [];
-	}
+	level._zombie_melee = [];
+	level._zombie_walk_melee = [];
+	level._zombie_run_melee = [];
 
-	level._zombie_melee["zombie"] = [];
-	level._zombie_walk_melee["zombie"] = [];
-	level._zombie_run_melee["zombie"] = [];
+	level._zombie_melee[0] 				= %ai_zombie_attack_forward_v1; 
+	level._zombie_melee[1] 				= %ai_zombie_attack_forward_v2; 
+	level._zombie_melee[2] 				= %ai_zombie_attack_v1; 
+	level._zombie_melee[3] 				= %ai_zombie_attack_v2;	
+	level._zombie_melee[4]				=	%ai_zombie_attack_v1;
+	level._zombie_melee[5]				= %ai_zombie_attack_v4;
+	level._zombie_melee[6]				= %ai_zombie_attack_v6;	
 
-	level._zombie_melee["zombie"][0] 				= %ai_zombie_attack_forward_v1; 
-	level._zombie_melee["zombie"][1] 				= %ai_zombie_attack_forward_v2; 
-	level._zombie_melee["zombie"][2] 				= %ai_zombie_attack_v1; 
-	level._zombie_melee["zombie"][3] 				= %ai_zombie_attack_v2;	
-	level._zombie_melee["zombie"][4]				= %ai_zombie_attack_v1;
-	level._zombie_melee["zombie"][5]				= %ai_zombie_attack_v4;
-	level._zombie_melee["zombie"][6]				= %ai_zombie_attack_v6;	
-	level._zombie_run_melee["zombie"][0]				=	%ai_zombie_run_attack_v1;
-	level._zombie_run_melee["zombie"][1]				=	%ai_zombie_run_attack_v2;
-	level._zombie_run_melee["zombie"][2]				=	%ai_zombie_run_attack_v3;
-	level.scr_anim["zombie"]["walk5"] 	= %ai_zombie_walk_v6;
-	level.scr_anim["zombie"]["walk6"] 	= %ai_zombie_walk_v7;
-	level.scr_anim["zombie"]["walk7"] 	= %ai_zombie_walk_v8;
-	level.scr_anim["zombie"]["walk8"] 	= %ai_zombie_walk_v9;
+	level._zombie_run_melee[0]				=	%ai_zombie_run_attack_v1;
+	level._zombie_run_melee[1]				=	%ai_zombie_run_attack_v2;
+	level._zombie_run_melee[2]				=	%ai_zombie_run_attack_v3;
 
-	if( isDefined( level.zombie_anim_override ) )
-	{
-		[[ level.zombie_anim_override ]]();
-	}
-
-	level._zombie_walk_melee["zombie"][0]			= %ai_zombie_walk_attack_v1;
-	level._zombie_walk_melee["zombie"][1]			= %ai_zombie_walk_attack_v2;
-	level._zombie_walk_melee["zombie"][2]			= %ai_zombie_walk_attack_v3;
-	level._zombie_walk_melee["zombie"][3]			= %ai_zombie_walk_attack_v4;
+	level._zombie_walk_melee[0]			= %ai_zombie_walk_attack_v1;
+	level._zombie_walk_melee[1]			= %ai_zombie_walk_attack_v2;
+	level._zombie_walk_melee[2]			= %ai_zombie_walk_attack_v3;
+	level._zombie_walk_melee[3]			= %ai_zombie_walk_attack_v4;
 
 	// melee in crawl
-	if( !isDefined( level._zombie_melee_crawl ) )
-	{
-		level._zombie_melee_crawl = [];
-	}
-	level._zombie_melee_crawl["zombie"] = [];
-	level._zombie_melee_crawl["zombie"][0] 		= %ai_zombie_attack_crawl; 
-	level._zombie_melee_crawl["zombie"][1] 		= %ai_zombie_attack_crawl_lunge;
-
-	if( !isDefined( level._zombie_stumpy_melee ) )
-	{
-		level._zombie_stumpy_melee = [];
-	}
-	level._zombie_stumpy_melee["zombie"] = [];
-	level._zombie_stumpy_melee["zombie"][0] = %ai_zombie_walk_on_hands_shot_a;
-	level._zombie_stumpy_melee["zombie"][1] = %ai_zombie_walk_on_hands_shot_b;
-	//level._zombie_melee_crawl["zombie"][2]		= %ai_zombie_crawl_attack_A;
-
-	// tesla deaths
-	if( !isDefined( level._zombie_tesla_death ) )
-	{
-		level._zombie_tesla_death = [];
-	}
-	level._zombie_tesla_death["zombie"] = [];
-	level._zombie_tesla_death["zombie"][0] = %ai_zombie_tesla_death_a;
-	level._zombie_tesla_death["zombie"][1] = %ai_zombie_tesla_death_b;
-	level._zombie_tesla_death["zombie"][2] = %ai_zombie_tesla_death_c;
-	level._zombie_tesla_death["zombie"][3] = %ai_zombie_tesla_death_d;
-	level._zombie_tesla_death["zombie"][4] = %ai_zombie_tesla_death_e;
-
-	if( !isDefined( level._zombie_tesla_crawl_death ) )
-	{
-		level._zombie_tesla_crawl_death = [];
-	}
-	level._zombie_tesla_crawl_death["zombie"] = [];
-	level._zombie_tesla_crawl_death["zombie"][0] = %ai_zombie_tesla_crawl_death_a;
-	level._zombie_tesla_crawl_death["zombie"][1] = %ai_zombie_tesla_crawl_death_b;
-
-	// deaths
-	if( !isDefined( level._zombie_deaths ) )
-	{
-		level._zombie_deaths = [];
-	}
-	level._zombie_deaths["zombie"] = [];
-	level._zombie_deaths["zombie"][0] = %ch_dazed_a_death;
-	level._zombie_deaths["zombie"][1] = %ch_dazed_b_death;
-	level._zombie_deaths["zombie"][2] = %ch_dazed_c_death;
-	level._zombie_deaths["zombie"][3] = %ch_dazed_d_death;
+	level._zombie_melee_crawl = [];
+	level._zombie_melee_crawl[0] 		= %ai_zombie_attack_crawl; 
+	level._zombie_melee_crawl[1] 		= %ai_zombie_attack_crawl_lunge;
+	//level._zombie_melee_crawl[2]		= %ai_zombie_crawl_attack_A;
 
 	/*
 	ground crawl
 	*/
 
-	if( !isDefined( level._zombie_rise_anims ) )
-	{
-		level._zombie_rise_anims = [];
-	}
-
 	// set up the arrays
-	level._zombie_rise_anims["zombie"] = [];
+	level._zombie_rise_anims = [];
 
-	//level._zombie_rise_anims["zombie"][1]["walk"][0]		= %ai_zombie_traverse_ground_v1_crawl;
-	level._zombie_rise_anims["zombie"][1]["walk"][0]		= %ai_zombie_traverse_ground_v1_walk;
+	//level._zombie_rise_anims[1]["walk"][0]		= %ai_zombie_traverse_ground_v1_crawl;
+	level._zombie_rise_anims[1]["walk"][0]		= %ai_zombie_traverse_ground_v1_walk;
 
-	//level._zombie_rise_anims["zombie"][1]["run"][0]		= %ai_zombie_traverse_ground_v1_crawlfast;
-	level._zombie_rise_anims["zombie"][1]["run"][0]		= %ai_zombie_traverse_ground_v1_run;
+	//level._zombie_rise_anims[1]["run"][0]		= %ai_zombie_traverse_ground_v1_crawlfast;
+	level._zombie_rise_anims[1]["run"][0]		= %ai_zombie_traverse_ground_v1_run;
 
-	level._zombie_rise_anims["zombie"][1]["sprint"][0]	= %ai_zombie_traverse_ground_climbout_fast;
+	level._zombie_rise_anims[1]["sprint"][0]	= %ai_zombie_traverse_ground_climbout_fast;
 
-	//level._zombie_rise_anims["zombie"][2]["walk"][0]		= %ai_zombie_traverse_ground_v2_walk;	//!broken
-	level._zombie_rise_anims["zombie"][2]["walk"][0]		= %ai_zombie_traverse_ground_v2_walk_altA;
-	//level._zombie_rise_anims["zombie"][2]["walk"][2]		= %ai_zombie_traverse_ground_v2_walk_altB;//!broken
+	//level._zombie_rise_anims[2]["walk"][0]		= %ai_zombie_traverse_ground_v2_walk;	//!broken
+	level._zombie_rise_anims[2]["walk"][0]		= %ai_zombie_traverse_ground_v2_walk_altA;
+	//level._zombie_rise_anims[2]["walk"][2]		= %ai_zombie_traverse_ground_v2_walk_altB;//!broken
 
 	// ground crawl death
-	if( !isDefined( level._zombie_rise_death_anims ) )
-	{
-		level._zombie_rise_death_anims = [];
-	}
-	
-	level._zombie_rise_death_anims["zombie"] = [];
+	level._zombie_rise_death_anims = [];
 
-	level._zombie_rise_death_anims["zombie"][1]["in"][0]		= %ai_zombie_traverse_ground_v1_deathinside;
-	level._zombie_rise_death_anims["zombie"][1]["in"][1]		= %ai_zombie_traverse_ground_v1_deathinside_alt;
+	level._zombie_rise_death_anims[1]["in"][0]		= %ai_zombie_traverse_ground_v1_deathinside;
+	level._zombie_rise_death_anims[1]["in"][1]		= %ai_zombie_traverse_ground_v1_deathinside_alt;
 
-	level._zombie_rise_death_anims["zombie"][1]["out"][0]		= %ai_zombie_traverse_ground_v1_deathoutside;
-	level._zombie_rise_death_anims["zombie"][1]["out"][1]		= %ai_zombie_traverse_ground_v1_deathoutside_alt;
+	level._zombie_rise_death_anims[1]["out"][0]		= %ai_zombie_traverse_ground_v1_deathoutside;
+	level._zombie_rise_death_anims[1]["out"][1]		= %ai_zombie_traverse_ground_v1_deathoutside_alt;
 
-	level._zombie_rise_death_anims["zombie"][2]["in"][0]		= %ai_zombie_traverse_ground_v2_death_low;
-	level._zombie_rise_death_anims["zombie"][2]["in"][1]		= %ai_zombie_traverse_ground_v2_death_low_alt;
+	level._zombie_rise_death_anims[2]["in"][0]		= %ai_zombie_traverse_ground_v2_death_low;
+	level._zombie_rise_death_anims[2]["in"][1]		= %ai_zombie_traverse_ground_v2_death_low_alt;
 
-	level._zombie_rise_death_anims["zombie"][2]["out"][0]		= %ai_zombie_traverse_ground_v2_death_high;
-	level._zombie_rise_death_anims["zombie"][2]["out"][1]		= %ai_zombie_traverse_ground_v2_death_high_alt;
+	level._zombie_rise_death_anims[2]["out"][0]		= %ai_zombie_traverse_ground_v2_death_high;
+	level._zombie_rise_death_anims[2]["out"][1]		= %ai_zombie_traverse_ground_v2_death_high_alt;
 	
 	//taunts
-	if( !isDefined( level._zombie_run_taunt ) )
-	{
-		level._zombie_run_taunt = [];
-	}
-	if( !isDefined( level._zombie_board_taunt ) )
-	{
-		level._zombie_board_taunt = [];
-	}
-	level._zombie_run_taunt["zombie"] = [];
-	level._zombie_board_taunt["zombie"] = [];
+	level._zombie_run_taunt = [];
+	level._zombie_board_taunt = [];
 	
-	//level._zombie_taunt["zombie"][0] = %ai_zombie_taunts_1;
-	//level._zombie_taunt["zombie"][1] = %ai_zombie_taunts_4;
-	//level._zombie_taunt["zombie"][2] = %ai_zombie_taunts_5b;
-	//level._zombie_taunt["zombie"][3] = %ai_zombie_taunts_5c;
-	//level._zombie_taunt["zombie"][4] = %ai_zombie_taunts_5d;
-	//level._zombie_taunt["zombie"][5] = %ai_zombie_taunts_5e;
-	//level._zombie_taunt["zombie"][6] = %ai_zombie_taunts_5f;
-	//level._zombie_taunt["zombie"][7] = %ai_zombie_taunts_7;
-	//level._zombie_taunt["zombie"][8] = %ai_zombie_taunts_9;
-	//level._zombie_taunt["zombie"][8] = %ai_zombie_taunts_11;
-	//level._zombie_taunt["zombie"][8] = %ai_zombie_taunts_12;
+	level._zombie_taunt[0] = %ai_zombie_taunts_1;
+	level._zombie_taunt[1] = %ai_zombie_taunts_2;
+	level._zombie_taunt[2] = %ai_zombie_taunts_3;
+	level._zombie_taunt[3] = %ai_zombie_taunts_4;
+	level._zombie_taunt[4] = %ai_zombie_taunts_5;
+	level._zombie_taunt[5] = %ai_zombie_taunts_6;
+	level._zombie_taunt[6] = %ai_zombie_taunts_7;
+	level._zombie_taunt[7] = %ai_zombie_taunts_8;
+	level._zombie_taunt[8] = %ai_zombie_taunts_9;
 	
-	level._zombie_board_taunt["zombie"][0] = %ai_zombie_taunts_4;
-	level._zombie_board_taunt["zombie"][1] = %ai_zombie_taunts_7;
-	level._zombie_board_taunt["zombie"][2] = %ai_zombie_taunts_9;
-	level._zombie_board_taunt["zombie"][3] = %ai_zombie_taunts_5b;
-	level._zombie_board_taunt["zombie"][4] = %ai_zombie_taunts_5c;
-	level._zombie_board_taunt["zombie"][5] = %ai_zombie_taunts_5d;
-	level._zombie_board_taunt["zombie"][6] = %ai_zombie_taunts_5e;
-	level._zombie_board_taunt["zombie"][7] = %ai_zombie_taunts_5f;
-}
-
-init_anims()
-{
-	init_standard_zombie_anims();
+	level._zombie_board_taunt[0] = %ai_zombie_taunts_4;
+	level._zombie_board_taunt[1] = %ai_zombie_taunts_7;
+	level._zombie_board_taunt[2] = %ai_zombie_taunts_9;
+	
 }
 
 // Initialize any animscript related variables
@@ -969,9 +684,8 @@ onPlayerConnect()
 		player.entity_num = player GetEntityNumber(); 
 		player thread onPlayerSpawned(); 
 		player thread onPlayerDisconnect(); 
-		player thread player_revive_monitor();
 
-		//player thread watchGrenadeThrow();
+		player thread watchGrenadeThrow();
 
 		player.score = level.zombie_vars["zombie_score_start"]; 
 		player.score_total = player.score; 
@@ -1016,8 +730,6 @@ onPlayerSpawned()
 	{
 		self waittill( "spawned_player" ); 
 
-		
-
 		self SetClientDvars( "cg_thirdPerson", "0",
 			"cg_fov", "65",
 			"cg_thirdPersonAngle", "0" );
@@ -1037,46 +749,11 @@ onPlayerSpawned()
 				self maps\_zombiemode_score::set_player_score_hud( true ); 
 				self thread player_zombie_breadcrumb();
 
-				//Init stat tracking variables
-				self.stats["kills"] = 0;
-				self.stats["score"] = 0;
-				self.stats["downs"] = 0;
-				self.stats["revives"] = 0;
-				self.stats["perks"] = 0;
-				self.stats["headshots"] = 0;
-				self.stats["zombie_gibs"] = 0;
-
-				self thread maps\_strat_tester::on_player_spawn();
+				self thread maps\_strat_tester::apply_setup();
 			}
 		}
 	}
 }
-
-
-//
-//	Keep track of players going down and getting revived
-player_revive_monitor()
-{
-	self endon( "disconnect" ); 
-
-	while (1)
-	{
-		self waittill( "player_revived", reviver );	
-
-		if ( IsDefined(reviver) )
-		{
-			// Check to see how much money you lost from being down.
-			points = self.score_lost_when_downed;
-			if ( points > 300 )
-			{
-				points = 300;
-			}
-			reviver maps\_zombiemode_score::add_to_player_score( points );
-			self.score_lost_when_downed = 0;
-		}
-	}
-}
-
 
 player_laststand()
 {
@@ -1084,6 +761,8 @@ player_laststand()
 
 	if( IsDefined( self.intermission ) && self.intermission )
 	{
+		// Taken from _laststand since we will never go back to it...
+		self.downs++;
 		maps\_challenges_coop::doMissionCallback( "playerDied", self );
 
 		level waittill( "forever" );
@@ -1257,16 +936,6 @@ spectators_respawn()
 			if( players[i].sessionstate == "spectator" )
 			{
 				players[i] [[level.spawnPlayer]]();
-				if( isDefined( players[i].has_altmelee ) && players[i].has_altmelee )
-				{
-					players[i] SetPerk( "specialty_altmelee" );
-				}
-				if (isDefined(level.script) && level.round_number > 6 && players[i].score < 1500)
-				{
-					players[i].old_score = players[i].score;
-					players[i].score = 1500;
-					players[i] maps\_zombiemode_score::set_player_score_hud();
-				}
 			}
 		}
 
@@ -1277,28 +946,73 @@ spectators_respawn()
 spectator_respawn()
 {
 	println( "*************************Respawn Spectator***" );
-	assert( IsDefined( self.spectator_respawn ) );
 
-	origin = self.spectator_respawn.origin;
-	angles = self.spectator_respawn.angles;
+	spawn_off_player = get_closest_valid_player( self.origin );
+	origin = get_safe_breadcrumb_pos( spawn_off_player );
 
 	self setSpectatePermissions( false );
 
-	new_origin = undefined;
-	
-	
-	new_origin = check_for_valid_spawn_near_team( self );
-	
-
-	if( IsDefined( new_origin ) )
+	if( IsDefined( origin ) )
 	{
-		self Spawn( new_origin, angles );
+		angles = VectorToAngles( spawn_off_player.origin - origin );
 	}
 	else
 	{
-		self Spawn( origin, angles );
+		spawnpoints = GetEntArray( "info_player_deathmatch", "classname" );
+		num = RandomInt( spawnpoints.size );
+		origin = spawnpoints[num].origin;
+		angles = spawnpoints[num].angles;
 	}
 
+	//CHRIS_P - additional spawning logic to handle asylum map
+	//probably should set this as a flag at some point, instead of making it a script check.
+	if(level.script == "nazi_zombie_asylum")
+	{
+		self.has_betties = undefined;
+		self.is_burning = undefined;
+		
+		origin = self.respawn_point.origin;
+		angles = self.respawn_point.angles;	
+
+//3/23/09 - removed this because it was causing respawn issues , should investigate a way to bring back the 'spawn by your buddy' functionality	
+/*
+		//only modify the respawning logic if this flag is NOT set
+		if(!flag("both_doors_opened"))
+		{
+
+			//if someone is alive from your 'team' then spawn by them
+			myteam = get_players_on_team(self);
+			if(myteam.size > 0)
+			{
+				
+				//add 10 units to the z value to prevent the player from spawning into the ground sometimes on stairs
+				origin = get_safe_breadcrumb_pos( myteam[0]);
+				if(isDefined(origin))
+				{
+					angles = VectorToAngles( myteam[0].origin - origin );
+				}
+				else
+				{
+					origin = self.respawn_point.origin;
+					angles = self.respawn_point.angles;
+				}
+			}
+
+			//if noone is alive on your team then spawn at the original location
+			else
+			{
+				origin = self.respawn_point.origin;
+				angles = self.respawn_point.angles;
+			}
+		}
+*/
+	}
+	
+	//add 10 units to the z value to prevent the player from spawning into the ground sometimes on stairs
+	origin =  origin +  (0,0,10);
+	
+
+	self Spawn( origin, angles );
 
 	if( IsSplitScreen() )
 	{
@@ -1316,9 +1030,6 @@ spectator_respawn()
 		share_screen( last_alive, false );
 	}
 
-	self.has_betties = undefined;
-	self.is_burning = undefined;
-
 	// The check_for_level_end looks for this
 	self.is_zombie = false;
 	self.ignoreme = false;
@@ -1331,49 +1042,7 @@ spectator_respawn()
 	// Penalize the player when we respawn, since he 'died'
 	self maps\_zombiemode_score::player_reduce_points( "died" );
 
-	self thread player_zombie_breadcrumb();
-
 	return true;
-}
-
-check_for_valid_spawn_near_team( revivee )
-{
-
-	players = get_players();
-	spawn_points = getstructarray("player_respawn_point", "targetname");
-
-	if( spawn_points.size == 0 )
-		return undefined;
-
-	for( i = 0; i < players.size; i++ )
-	{
-		if( is_player_valid( players[i] ) )
-		{
-			for( j = 0 ; j < spawn_points.size; j++ )
-			{
-				if( DistanceSquared( players[i].origin, spawn_points[j].origin ) < ( 1000 * 1000 ) && spawn_points[j].locked == false )
-				{
-					spawn_array = getstructarray( spawn_points[j].target, "targetname" );
-
-					for( k = 0; k < spawn_array.size; k++ )
-					{
-						if( spawn_array[k].script_int == (revivee.entity_num + 1) )
-						{
-							return spawn_array[k].origin; 
-						}
-					}	
-
-					return spawn_array[0].origin;
-				}
-
-			}
-
-		}
-
-	}
-
-	return undefined;
-
 }
 
 
@@ -1459,10 +1128,9 @@ round_spawning()
 	}
 #/
 
-	// calc from strat tester script
-	maps\_strat_tester::calculate_zombie_speed();
-	maps\_strat_tester::calculate_zombie_health();
-
+	/#
+		level.zombies = [];
+#/	
 	count = 0; 
 
 	//CODER MOD: TOMMY K
@@ -1471,6 +1139,8 @@ round_spawning()
 	{
 		players[i].zombification_time = 0;
 	}
+
+	level.round_start_time = getTime();
 
 	max = level.zombie_vars["zombie_max_ai"];
 
@@ -1486,19 +1156,7 @@ round_spawning()
 		multiplier *= level.round_number * 0.15;
 	}
 
-	player_num = get_players().size;
-
-	if( player_num == 1 )
-	{
-		max += int( ( 0.5 * level.zombie_vars["zombie_ai_per_player"] ) * multiplier ); 
-	}
-	else
-	{
-		max += int( ( ( player_num - 1 ) * level.zombie_vars["zombie_ai_per_player"] ) * multiplier ); 
-	}
-
-
-	
+	max += int( ( ( get_players().size - 1 ) * level.zombie_vars["zombie_ai_per_player"] ) * multiplier ); 
 	if(level.round_number < 3 && level.script == "nazi_zombie_asylum")
 	{
 		if(get_players().size > 1)
@@ -1531,119 +1189,80 @@ round_spawning()
 		max = int( max * 0.8 );
 	}
 
+	// less dogs
+	if ( flag("dog_round") )
+	{
+		//chris_p - modified to scale with the number of players
+		players = get_players();
+		switch(players.size)
+		{
+		case 1:
+			max = int( max / 5 );
+			break;
+		case 2:	
+			max = int( max / 4 );
+			break;
+		case 3:
+			max = int( max / 3 );
+			break;
+		case 4: 
+			max = int( max / 2 );
+			break;
+		}
+
+		if (max < 2 )
+		{
+			max = 2;
+		}
+	}
 
 	level.zombie_total = max;
-	mixed_spawns = 0;	// Number of mixed spawns this round.  Currently means number of dogs in a mixed round
 
 	// DEBUG HACK:	
 	//max = 1;
-	old_spawn = undefined;
+
 	while( count < max )
 	{
-
-		spawn_point = level.enemy_spawns[RandomInt( level.enemy_spawns.size )]; 
-
-		if( !IsDefined( old_spawn ) )
+		if ( !flag("dog_round") )
 		{
-				old_spawn = spawn_point;
+			spawn_point = level.enemy_spawns[RandomInt( level.enemy_spawns.size )]; 
 		}
-		else if( Spawn_point == old_spawn )
+		else
 		{
-				spawn_point = level.enemy_spawns[RandomInt( level.enemy_spawns.size )]; 
+			spawn_point = level.enemy_dog_spawns[RandomInt( level.enemy_dog_spawns.size )]; 
 		}
-		old_spawn = spawn_point;
 
-	//	iPrintLn(spawn_point.targetname + " " + level.zombie_vars["zombie_spawn_delay"]);
+
 		while( get_enemy_count() > 31 )
 		{
 			wait( 0.05 );
 		}
 
-		// MM Mix in dog spawns...
-		if ( IsDefined( level.mixed_rounds_enabled ) && level.mixed_rounds_enabled == 1 )
-		{
-			spawn_dog = false;
-			if ( level.round_number > 30 )
-			{
-				if ( RandomInt(100) < 3 )
-				{
-					spawn_dog = true;
-				}
-			}
-			else if ( level.round_number > 25 && mixed_spawns < 3 )
-			{
-				if ( RandomInt(100) < 2 )
-				{
-					spawn_dog = true;
-				}
-			}
-			else if ( level.round_number > 20 && mixed_spawns < 2 )
-			{
-				if ( RandomInt(100) < 2 )
-				{
-					spawn_dog = true;
-				}
-			}
-			else if ( level.round_number > 15 && mixed_spawns < 1 )
-			{
-				if ( RandomInt(100) < 1 )
-				{
-					spawn_dog = true;
-				}
-			}
-
-			if ( spawn_dog )
-			{
-				keys = GetArrayKeys( level.zones );
-				for ( i=0; i<keys.size; i++ )
-				{
-					if ( level.zones[ keys[i] ].is_occupied )
-					{
-						akeys = GetArrayKeys( level.zones[ keys[i] ].adjacent_zones );
-						for ( k=0; k<akeys.size; k++ )
-						{
-							if ( level.zones[ akeys[k] ].is_active &&
-								 !level.zones[ akeys[k] ].is_occupied &&
-								 level.zones[ akeys[k] ].dog_locations.size > 0 )
-							{
-								maps\_zombiemode_dogs::special_dog_spawn( undefined, 1 );
-								level.zombie_total--;
-								wait_network_frame();
-							}
-						}
-					}
-				}
-			}
-		}
-
 		ai = spawn_zombie( spawn_point ); 
+
 		if( IsDefined( ai ) )
 		{
 			level.zombie_total--;
+
+			/#
+				level.zombies[level.zombies.size] = ai;
+#/	
+
 			ai thread round_spawn_failsafe();
 			count++; 
 		}
-		wait( level.zombie_vars["zombie_spawn_delay"] ); 
-		wait_network_frame();
-	}
 
-	if( level.round_number > 3 )
-	{
-		zombies = getaiarray( "axis" );
-		while( zombies.size > 0 )
+		if ( !flag("dog_round") )
 		{
-			if( zombies.size == 1 && zombies[0].has_legs == true )
-			{
-				var = randomintrange(1, 4);
-				zombies[0] set_run_anim( "sprint" + var );                       
-				zombies[0].run_combatanim = level.scr_anim[zombies[0].animname]["sprint" + var];
-			}
-			wait(0.5);
-			zombies = getaiarray("axis");
+			wait( level.zombie_vars["zombie_spawn_delay"] ); 
 		}
-
+		else
+		{
+			wait( level.zombie_vars["zombie_spawn_dog_delay"] ); 
+		}
+		// TESTING! Only 1 Zombie for testing
+		//		level waittill( "forever" );
 	}
-
 }
 
 // TESTING: spawn one zombie at a time
@@ -1724,19 +1343,14 @@ round_start()
 		players[i] setweaponammoclip( "stielhandgranate", 0);
 	}
 
+	/#
+		//level thread bunker_ui(); 
+#/
+
 		level.chalk_hud1 = create_chalk_hud();
 	level.chalk_hud2 = create_chalk_hud( 64 );
 
 	//	level waittill( "introscreen_done" );
-
-	level.round_spawn_func = ::round_spawning;
-
-	/#
-		if (GetDVarInt("zombie_rise_test"))
-		{
-			level.round_spawn_func = ::round_spawning_test;		// FOR TESTING, one zombie at a time, no round advancement
-		}
-	#/
 
 	level thread round_think(); 
 }
@@ -1764,61 +1378,17 @@ create_chalk_hud( x )
 }
 play_intro_VO()
 {
-	
+	variation_count =5;
 	wait(3);
 	players = getplayers();
-	for(i=0;i<players.size;i++)
-	{
-		index = maps\_zombiemode_weapons::get_player_index(players[i]);
-		player_index = "plr_" + index + "_";
-		sound_to_play = "vox_name_int_0";
-		players[i] 	maps\_zombiemode_spawner::do_player_playdialog(player_index, sound_to_play, 0.05);
-		wait(0.7);
-	}
+	index = maps\_zombiemode_weapons::get_player_index(players[0]);
+	wait (4);
 
 	//Plays a random start line on one of the characters
-//	i = randomintrange(0,players.size);
-//	players[i] playsound ("plr_" + i + "_vox_start" + "_" + randomintrange(0, variation_count));
+	i = randomintrange(0,players.size);
+	players[i] playsound ("plr_" + i + "_vox_start" + "_" + randomintrange(0, variation_count));
 	
 }
-
-//
-// Let's the players know that you need power to open these
-play_door_dialog()
-{
-	level endon( "electricity_on" );
-	self endon ("warning_dialog");
-	timer = 0;
-
-	while(1)
-	{
-		wait(0.05);
-		players = get_players();
-		for(i = 0; i < players.size; i++)
-		{		
-			dist = distancesquared(players[i].origin, self.origin );
-			if(dist > 70*70)
-			{
-				timer =0;
-				continue;
-			}
-			while(dist < 70*70 && timer < 3)
-			{
-				wait(0.5);
-				timer++;
-			}
-			if(dist > 70*70 && timer >= 3)
-			{
-				self playsound("door_deny");
-				players[i] thread do_player_vo("vox_start", 5);	
-				wait(3);				
-				self notify ("warning_dialog");
-				//iprintlnbold("warning_given");
-			}
-		}
-	}
-}
-
 wait_until_first_player()
 {
 	players = get_players();
@@ -1829,16 +1399,11 @@ wait_until_first_player()
 }
 chalk_one_up()
 {
-	
-	if(!IsDefined(level.doground_nomusic))
-	{
-		level.doground_nomusic = 0;
-	}
 	if( level.first_round )
 	{
 		intro = true;
 		//Play the intro sound at the beginning of the round
-	 	//level thread play_intro_VO(); (commented out for Corky)
+	 	level thread play_intro_VO();
 
 	}
 	else
@@ -1902,13 +1467,9 @@ chalk_one_up()
 
 	//	play_sound_at_pos( "chalk_one_up", ( 0, 0, 0 ) );
 
-	if(IsDefined(level.eggs) && level.eggs !=1 )
-	{
-		if(level.doground_nomusic ==0 )
+	if(IsDefined(level.eggs) && level.eggs !=1)
 	{
 		setmusicstate("round_begin");
-	}
-
 	}
 
 	if( level.round_number == 11 && IsDefined( level.chalk_hud2 ) )
@@ -1956,18 +1517,27 @@ chalk_one_up()
 	else if( level.round_number > 1 )
 	{
 		hud SetShader( "hud_chalk_" + level.round_number, 64, 64 );
-	}	
-/*
+	}
+	//TUEY TODO STUFF
+	if ( flag("dog_round") )
+	{
+		players = getplayers();				
+		array_thread(players,::play_dog_round);	
+	}
+	/*
 	else 
 	{
-		setmusicstate("WAVE_1");
+	setmusicstate("WAVE_1");
 	}
-*/	
+	*/
 
 	//	ReportMTU(level.round_number);	// In network debug instrumented builds, causes network spike report to generate.
 }
-
-
+play_dog_round()
+{
+	self playlocalsound("dog_round_start");
+	setmusicstate("mx_dog_round");
+}
 chalk_round_hint()
 {
 	huds = [];
@@ -1986,16 +1556,8 @@ chalk_round_hint()
 	}
 	if(IsDefined(level.eggs) && level.eggs !=1)
 	{
-		if(IsDefined(level.doground_nomusic  && level.doground_nomusic == 0 ))
-		{
 		setmusicstate("round_end");
 		wait( time * 0.25 );
-	}
-		else if(IsDefined(level.doground_nomusic  && level.doground_nomusic == 1 ))
-		{
-			play_sound_2D( "bright_sting" );
-				
-		}
 	}
 	//	play_sound_at_pos( "end_of_round", ( 0, 0, 0 ) );
 
@@ -2049,14 +1611,15 @@ chalk_round_hint()
 
 round_think()
 {
+	//TUEY - MOVE THIS LATER
+	//TUEY Set music state to round 1
+	//setmusicstate( "WAVE_1" );
+
 	level.round_number = GetDvarInt("st_round_number");
-	level.next_dog_round = level.round_number + 1;
-	level.dog_round_count = 5;
-	level.dog_health = 1600;
+	maps\_strat_tester_util::round_pause( GetDvarInt( "st_round_start_delay" ) );
 
-	maps\_strat_tester::round_pause( GetDvarInt( "st_round_start_delay" ) );
-
-	if ( level.round_number != 1 ) {
+	if ( level.round_number != 1 )
+	{
 		level.first_round = false;
 	}
 
@@ -2072,6 +1635,10 @@ round_think()
 
 		level.round_timer = level.zombie_vars["zombie_round_time"]; 
 
+		// calc from strat tester script
+		maps\_strat_tester_util::calculate_zombie_speed();
+		maps\_strat_tester_util::calculate_zombie_health();
+
 		add_later_round_spawners();
 
 		chalk_one_up();
@@ -2080,7 +1647,7 @@ round_think()
 		maps\_zombiemode_powerups::powerup_round_start();
 
 		players = get_players();
-		array_thread( players, maps\_zombiemode_blockers_new::rebuild_barrier_reward_reset );
+		array_thread( players, maps\_zombiemode_blockers::rebuild_barrier_reward_reset );
 
 		level notify( "start_of_round" );
 		level.global_zombies_killed_round = 0;
@@ -2088,43 +1655,96 @@ round_think()
 
 		level thread award_grenades_for_survivors();
 
-		bbPrint( "zombie_rounds: round %d player_count %d", level.round_number, players.size );
+		round_spawn_func = ::round_spawning;
 
-		level.round_start_time = getTime();
-		level thread [[level.round_spawn_func]]();
+		/#
+			if (GetDVarInt("zombie_rise_test"))
+			{
+				round_spawn_func = ::round_spawning_test;		// FOR TESTING, one zombie at a time, no round advancement
+			}
+#/
 
-		round_wait(); 
-		level.first_round = false;
+			level thread [[round_spawn_func]]();
 
-		level notify( "end_of_round" );
-		level.current_round_end_time = int( GetTime() / 1000 );
+			round_wait(); 
+			level.first_round = false;
 
-		level thread spectators_respawn();
+			level notify( "end_of_round" );
+			level.current_round_end_time = int( GetTime() / 1000 );
 
-		//		round_text( &"ZOMBIE_ROUND_END" );
-		level thread chalk_round_hint();
+			level thread spectators_respawn();
 
-		wait( level.zombie_vars["zombie_between_round_time"] ); 
+			//		round_text( &"ZOMBIE_ROUND_END" );
+			level thread chalk_round_hint();
 
-		// here's the difficulty increase over time area
-			timer = level.zombie_vars["zombie_spawn_delay"];
+			wait( level.zombie_vars["zombie_between_round_time"] ); 
 
-		if( timer < 0.08 )
-		{
-			timer = 0.08; 
-		}	
+			// here's the difficulty increase over time area
+			if ( !flag("dog_round") )
+			{
+				timer = level.zombie_vars["zombie_spawn_delay"];
+			}
+			else
+			{
+				timer = level.zombie_vars["zombie_spawn_dog_delay"];
+			}
 
-		level.zombie_vars["zombie_spawn_delay"] = timer * 0.95;
+			if( timer < 0.08 )
+			{
+				timer = 0.08; 
+			}	
 
-		// Increase the zombie move speed
-		level.zombie_move_speed = level.round_number * 8;
+			// keep scaling dog and human delays, but dog delay has a second at least so they dont clump as much
+			level.zombie_vars["zombie_spawn_dog_delay"] = timer * 0.95;
+			level.zombie_vars["zombie_spawn_delay"] = timer * 0.95;
 
-		level.round_number++;
+			// Increase the zombie move speed
+			//level.zombie_move_speed = level.round_number * 8;
 
-		level notify( "between_round_over" );
+			level.round_number++; 
+
+			level notify( "between_round_over" );
 	}
 }
 
+
+//Chris_P - made changes to this, it wasn't working properly
+dog_round_tracker()
+{	
+	
+	//force the dogs every round for testing
+	if(getdvar("force_dogs")!= "")
+	{
+		flag_set("dog_round");
+		return;
+	}
+	
+	next_dog_round = 7;	
+	while ( isdefined(level.dogs_enabled) && level.dogs_enabled )
+	{
+		level waittill ("between_round_over");
+
+		//clear the dog flag after each round just to make sure
+		flag_clear("dog_round"); 		
+
+		if ( level.round_number == 4) //first dog round
+		{
+			flag_set("dog_round");
+		}
+		else if(level.round_number >= next_dog_round)	//the next dog round has a 50% chance of happening every round after the initial 3 round minimum.
+		{
+			if(randomint(100) >50) 
+			{
+				flag_set("dog_round");
+				next_dog_round = level.round_number + 3; 
+			}
+			else
+			{
+				flag_clear("dog_round");
+			}			
+		}
+	}	
+}
 
 award_grenades_for_survivors()
 {
@@ -2224,39 +1844,27 @@ round_spawn_failsafe()
 // Waits for the time and the ai to die
 round_wait()
 {
-/#
-	if (GetDVarInt("zombie_rise_test"))
-	{
-		level waittill("forever"); // TESTING: don't advance rounds
-	}
-#/
-
-/#
-	if ( GetDVarInt( "zombie_cheat" ) == 2 || GetDVarInt( "zombie_cheat" ) >= 4 )
-	{
-		level waittill("forever");
-	}
-#/
-
-	wait( 1 );
-
-	if( flag("dog_round" ) )
-	{
-		wait(7);
-		while( level.dog_intermission )
+	/#
+		if (GetDVarInt("zombie_rise_test"))
 		{
-			wait(0.5);
+			level waittill("forever"); // TESTING: don't advance rounds
 		}
-	}
-	else
-	{
-		while( get_enemy_count() > 0 || level.zombie_total > 0 || level.intermission)
+#/
+
+	/#
+		if ( GetDVarInt( "zombie_cheat" ) == 2 || GetDVarInt( "zombie_cheat" ) >= 4 )
+		{
+			level waittill("forever");
+		}
+	#/
+
+		wait( 1 );
+
+		while( get_enemy_count() > 0 || level.zombie_total > 0 || level.intermission )
 		{
 			wait( 0.5 );
 		}
-	}
 }
-
 
 zombify_player()
 {
@@ -2574,22 +2182,6 @@ playerzombie_waitfor_buttonrelease( inputType )
 	}
 }
 
-remove_ignore_attacker()
-{
-	self notify( "new_ignore_attacker" );
-	self endon( "new_ignore_attacker" );
-	self endon( "disconnect" );
-	
-	if( !isDefined( level.ignore_enemy_timer ) )
-	{
-		level.ignore_enemy_timer = 0.4;
-	}
-	
-	wait( level.ignore_enemy_timer );
-	
-	self.ignoreAttacker = undefined;
-}
-
 player_damage_override( eInflictor, eAttacker, iDamage, iDFlags, sMeansOfDeath, sWeapon, vPoint, vDir, sHitLoc, modelIndex, psOffsetTime )
 {
 	/*	
@@ -2598,52 +2190,10 @@ player_damage_override( eInflictor, eAttacker, iDamage, iDFlags, sMeansOfDeath, 
 			iDamage = iDamage * 0.75;
 			iprintlnbold(idamage);
 	}*/
-	
-	if( sMeansOfDeath == "MOD_FALLING" )
-	{
-		sMeansOfDeath = "MOD_EXPLOSIVE";
-	}
-
-	if( isDefined( eAttacker ) )
-	{
-		if( isDefined( self.ignoreAttacker ) && self.ignoreAttacker == eAttacker ) 
-		{
-			return;
-		}
-		
-		if( isDefined( eAttacker.is_zombie ) && eAttacker.is_zombie )
-		{
-			self.ignoreAttacker = eAttacker;
-			self thread remove_ignore_attacker();
-		}
-		
-		if( isDefined( eAttacker.damage_mult ) )
-		{
-			iDamage *= eAttacker.damage_mult;
-		}
-		eAttacker notify( "hit_player" );
-	}
-	finalDamage = iDamage;
-
-	if( sMeansOfDeath == "MOD_PROJECTILE" || sMeansOfDeath == "MOD_PROJECTILE_SPLASH" || sMeansOfDeath == "MOD_GRENADE" || sMeansOfDeath == "MOD_GRENADE_SPLASH" )
-	{
-		if( self.health > 75 )
-		{
-			finalDamage = 75;
-			self maps\_callbackglobal::finishPlayerDamageWrapper( eInflictor, eAttacker, finalDamage, iDFlags, sMeansOfDeath, sWeapon, vPoint, vDir, sHitLoc, modelIndex, psOffsetTime ); 
-			return;
-		}
-	}
 
 	if( iDamage < self.health )
 	{
-		if ( IsDefined( eAttacker ) )
-		{
-			eAttacker.sound_damage_player = self;
-		}
-		
 		//iprintlnbold(iDamage);
-		self maps\_callbackglobal::finishPlayerDamageWrapper( eInflictor, eAttacker, finalDamage, iDFlags, sMeansOfDeath, sWeapon, vPoint, vDir, sHitLoc, modelIndex, psOffsetTime ); 
 		return;
 	}
 	if( level.intermission )
@@ -2663,7 +2213,6 @@ player_damage_override( eInflictor, eAttacker, iDamage, iDFlags, sMeansOfDeath, 
 
 	if( count < players.size )
 	{
-		self maps\_callbackglobal::finishPlayerDamageWrapper( eInflictor, eAttacker, finalDamage, iDFlags, sMeansOfDeath, sWeapon, vPoint, vDir, sHitLoc, modelIndex, psOffsetTime ); 
 		return;
 	}
 
@@ -2674,18 +2223,13 @@ player_damage_override( eInflictor, eAttacker, iDamage, iDFlags, sMeansOfDeath, 
 
 	if( count == players.size )
 	{
-		level notify( "end_game" );
-	}
-	else
-	{
-		self maps\_callbackglobal::finishPlayerDamageWrapper( eInflictor, eAttacker, finalDamage, iDFlags, sMeansOfDeath, sWeapon, vPoint, vDir, sHitLoc, modelIndex, psOffsetTime ); 
+		end_game();
 	}
 }
 
 end_game()
 {
-	level waittill ( "end_game" );
-
+	level notify( "end_game" );
 	level.intermission = true;
 
 	update_leaderboards();
@@ -2724,14 +2268,15 @@ end_game()
 	{
 		survived SetText( &"ZOMBIE_SURVIVED_ROUNDS", level.round_number );
 	}
-	//TUEY had to change this since we are adding other musical elements
-	setmusicstate("end_of_game");
-	setbusstate("default");
 
 	survived FadeOverTime( 1 );
 	survived.alpha = 1;
 
 	wait( 1 );
+
+	//TUEY had to change this since we are adding other musical elements
+	setmusicstate("end_of_game");
+	setbusstate("default");
 
 	//play_sound_at_pos( "end_of_game", ( 0, 0, 0 ) );
 	wait( 2 );
@@ -2741,8 +2286,6 @@ end_game()
 
 	level notify( "stop_intermission" );
 	array_thread( get_players(), ::player_exit_level );
-
-	bbPrint( "zombie_epilogs: rounds %d", level.round_number );
 
 	wait( 1.5 );
 
@@ -2755,8 +2298,6 @@ end_game()
 		MissionFailed();
 	}
 
-
-
 	// Let's not exit the function
 	wait( 666 );
 }
@@ -2768,8 +2309,7 @@ update_leaderboards()
 		return; 
 	}
 
-	nazizombies_upload_highscore();
-	nazizombies_set_new_zombie_stats();
+	nazizombies_upload_highscore();	
 }
 
 player_fake_death()
@@ -2916,117 +2456,80 @@ coop_player_spawn_placement()
 	structs = getstructarray( "initial_spawn_points", "targetname" ); 
 
 	flag_wait( "all_players_connected" ); 
-
+	
 	//chrisp - adding support for overriding the default spawning method
-
+	if(flag("spawn_point_override"))
+	{
+		return;
+	}
 	players = get_players(); 
 
 	for( i = 0; i < players.size; i++ )
 	{
 		players[i] setorigin( structs[i].origin ); 
 		players[i] setplayerangles( structs[i].angles ); 
-		players[i].spectator_respawn = structs[i];
 	}
 }
 
 
+//chris_p - changed this to fix breadcrumbs not being left when player is jumping
 player_zombie_breadcrumb()
 {
 	self endon( "disconnect" ); 
-	self endon( "spawned_spectator" ); 
-	level endon( "intermission" );
+
+	min_dist = 20 * 20; 
+	total_crumbs = 20; 
 
 	self.zombie_breadcrumbs = []; 
-	self.zombie_breadcrumb_distance = 24 * 24; // min dist (squared) the player must move to drop a crumb
-	self.zombie_breadcrumb_area_num = 3;	   // the number of "rings" the area breadcrumbs use
-	self.zombie_breadcrumb_area_distance = 16; // the distance between each "ring" of the area breadcrumbs
-
-	self store_crumb( self.origin ); 
-	last_crumb = self.origin;
+	self.zombie_breadcrumbs[0] = self.origin; 
 
 	self thread debug_breadcrumbs(); 
 
 	while( 1 )
 	{
-		wait_time = 0.1;
-		
-	/#
-		if( self isnotarget() )
+		if(getdvarint("noclip") != 0 || getdvarint("notarget") != 0)
 		{
-			wait( wait_time ); 
 			continue;
 		}
-	#/
-
-		store_crumb = true; 
-		airborne = false;
-		crumb = self.origin;
 		
-		if ( !self IsOnGround() )
+		if( self IsOnGround() )
 		{
-			airborne = true;
-			store_crumb = false; 
-			wait_time = 0.05;
+			store_crumb = true; 
+			crumb = self.origin;
+
+			for( i = 0; i < self.zombie_breadcrumbs.size; i++ )
+			{
+				if( DistanceSquared( crumb, self.zombie_breadcrumbs[i], min_dist ) < min_dist )
+				{
+					store_crumb = false; 
+				}
+			}
+
+			if( store_crumb )
+			{
+				self.zombie_breadcrumbs = array_insert( self.zombie_breadcrumbs, crumb, 0 ); 
+				self.zombie_breadcrumbs = array_limiter( self.zombie_breadcrumbs, total_crumbs ); 
+			}
 		}
-		
-		if( !airborne && DistanceSquared( crumb, last_crumb ) < self.zombie_breadcrumb_distance )
-		{
-			store_crumb = false; 
-		}
-
-		if ( airborne && self IsOnGround() )
-		{
-			// player was airborne, store crumb now that he's on the ground
-			store_crumb = true;
-			airborne = false;
-		}
-
-		// PI_CHANGE_BEGIN
-		// JMA - we don't need to store new crumbs, the zipline will store our destination as a crumb
-		if( (isDefined(level.script) && level.script == "nazi_zombie_sumpf" && (isDefined(self.on_zipline) && self.on_zipline == true)) )
-		{
-			airborne = false;
-			store_crumb = false; 			
-		}
-		// PI_CHANGE_END
-
-		if( store_crumb )
-		{
-			debug_print( "Player is storing breadcrumb " + crumb );
-			last_crumb = crumb;
-			self store_crumb( crumb );
-		}
-
-		wait( wait_time ); 
-	}
-}
-
-
-store_crumb( origin )
-{
-	offsets = [];
-	height_offset = 32;
-	
-	index = 0;
-	for( j = 1; j <= self.zombie_breadcrumb_area_num; j++ )
-	{
-		offset = ( j * self.zombie_breadcrumb_area_distance );
-		
-		offsets[0] = ( origin[0] - offset, origin[1], origin[2] );
-		offsets[1] = ( origin[0] + offset, origin[1], origin[2] );
-		offsets[2] = ( origin[0], origin[1] - offset, origin[2] );
-		offsets[3] = ( origin[0], origin[1] + offset, origin[2] );
-
-		offsets[4] = ( origin[0] - offset, origin[1], origin[2] + height_offset );
-		offsets[5] = ( origin[0] + offset, origin[1], origin[2] + height_offset );
-		offsets[6] = ( origin[0], origin[1] - offset, origin[2] + height_offset );
-		offsets[7] = ( origin[0], origin[1] + offset, origin[2] + height_offset );
-
-		for ( i = 0; i < offsets.size; i++ )
-		{
-			self.zombie_breadcrumbs[index] = offsets[i];
-			index++;
-		}
+		else
+	  {
+			trace = bullettrace(self.origin + (0,0,20),self.origin + (0,0,-500),0,undefined);
+			store_crumb = true; 
+	    crumb = trace["position"];
+	   	for( i = 0; i < self.zombie_breadcrumbs.size; i++ )
+	   	{
+	   		if( DistanceSquared( crumb, self.zombie_breadcrumbs[i], min_dist ) < min_dist )
+	    	{
+	     		store_crumb = false; 
+	    	}
+	   	}
+	   	if( store_crumb )
+	   	{
+	   		self.zombie_breadcrumbs = array_insert( self.zombie_breadcrumbs, crumb, 0 ); 
+	   		self.zombie_breadcrumbs = array_limiter( self.zombie_breadcrumbs, total_crumbs ); 
+	   	}
+  	}
+		wait( 0.1 ); 
 	}
 }
 
@@ -3097,15 +2600,12 @@ nazizombies_upload_highscore()
 			players[i] UploadScore( leaderboard_number, players[i].score_total, players[i].kills, level.players_playing ); 
 
 			players[i] playerZombieStatSet( map_name, "totalpoints", players[i].score_total );	
-		}
+		}			
 	}
 }
 
 isZombieLeaderboardAvailable( map, type )
 {
-	if ( !isDefined( level.zombieLeaderboardNumber[map] ) )
-		return 0;
-	
 	if ( !isDefined( level.zombieLeaderboardNumber[map][type] ) )
 		return 0;
 
@@ -3140,33 +2640,6 @@ playerZombieStatSet( map, variable, value )
 {
 	stat_variable = getZombieStatVariable( map, variable );
 	self zombieStatSet( stat_variable, value );
-}
-
-nazizombies_set_new_zombie_stats()
-{
-	players = get_players();		
-	for( i = 0; i < players.size; i++ )
-	{
-		//grab stat and add final totals
-		total_kills = players[i] zombieStatGet( "zombie_kills" ) + players[i].stats["kills"];
-		total_points = players[i] zombieStatGet( "zombie_points" ) + players[i].stats["score"];
-		total_rounds = players[i] zombieStatGet( "zombie_rounds" ) + (level.round_number - 1); // rounds survived
-		total_downs = players[i] zombieStatGet( "zombie_downs" ) + players[i].stats["downs"];
-		total_revives = players[i] zombieStatGet( "zombie_revives" ) + players[i].stats["revives"];
-		total_perks = players[i] zombieStatGet( "zombie_perks_consumed" ) + players[i].stats["perks"];
-		total_headshots = players[i] zombieStatGet( "zombie_heashots" ) + players[i].stats["headshots"];
-		total_zombie_gibs = players[i] zombieStatGet( "zombie_gibs" ) + players[i].stats["zombie_gibs"];
-
-		//set zombie stats
-		players[i] zombieStatSet( "zombie_kills", total_kills );
-		players[i] zombieStatSet( "zombie_points", total_points );
-		players[i] zombieStatSet( "zombie_rounds", total_rounds );
-		players[i] zombieStatSet( "zombie_downs", total_downs );
-		players[i] zombieStatSet( "zombie_revives", total_revives );
-		players[i] zombieStatSet( "zombie_perks_consumed", total_perks );
-		players[i] zombieStatSet( "zombie_heashots", total_headshots );
-		players[i] zombieStatSet( "zombie_gibs", total_zombie_gibs );
-	}
 }
 
 makeRankNumber( wave, players, time )
@@ -3250,7 +2723,7 @@ intermission()
 			"cg_fov", "65" );
 
 		players[i].health = 100; // This is needed so the player view doesn't get stuck
-		players[i] thread [[level.custom_intermission]]();
+		players[i] thread player_intermission();
 	}
 
 	wait( 0.25 );
@@ -3306,8 +2779,6 @@ player_intermission()
 	self closeInGameMenu();
 
 	level endon( "stop_intermission" );
-	self endon("disconnect");
-	self endon("death");
 
 	//Show total gained point for end scoreboard and lobby
 	self.score = self.score_total;
@@ -3383,7 +2854,6 @@ player_intermission()
 				self.game_over_bg.alpha = 0;
 
 				org MoveTo( target_point.origin, time, q_time, q_time );
-				org RotateTo( target_point.angles, time, q_time, q_time );
 				wait( time - q_time );
 
 				self.game_over_bg FadeOverTime( q_time );
@@ -3469,84 +2939,33 @@ check_to_kill_near_origin(player1, player2)
 	return true;
 }
 
-
-//
-crawler_round_tracker()
-{	
-	level.crawler_round_count = 1;
-
-	level.next_crawler_round = 4;
-
-	sav_func = level.round_spawn_func;
-	while ( 1 )
-	{
-		level waittill ( "between_round_over" );
-
-/#
-			if( GetDVarInt( "force_crawlers" ) > 0 )
-			{
-				next_crawler_round = level.round_number; 
-			}
-#/
-
-			if ( level.round_number == level.next_crawler_round )
-			{
-				sav_func = level.round_spawn_func;
-				crawler_round_start();
-				level.round_spawn_func = ::round_spawning;
-
-				if ( IsDefined( level.next_dog_round ) )
-				{
-					level.next_crawler_round = level.next_dog_round + randomintrange( 2, 3 );
-				}
-				else
-				{
-					level.next_crawler_round = randomintrange( 4, 6 );
-				}
-/#
-				get_players()[0] iprintln( "Next crawler round: " + level.next_crawler_round );
-#/
-			}
-			else if ( flag( "crawler_round" ) )
-			{
-				crawler_round_stop();
-
-				// Don't trample over the round_spawn_func setting
-				if ( IsDefined( level.next_dog_round ) && 
-					 level.next_dog_round == level.round_number )
-				{
-					level.round_spawn_func = sav_func;
-				}
-
-				level.crawler_round_count += 1;
-			}			
-	}	
-}
-
-
-crawler_round_start()
+check_for_jugg_perk()
 {
-	flag_set( "crawler_round" );
-//	play_sound_2D( "dark_sting" );
-	if(!IsDefined (level.crawlerround_nomusic))
+
+	
+	while(true)
 	{
-		level.crawlerround_nomusic = 0;
+		players = getplayers();
+		for(i = 0; i < players.size; i++)
+		{
+			if(players[i] hasperk("specialty_armorvest") && !isdefined(players[i].is_burning))
+			{
+				players[i].health += 40;
+				//iprintlnbold("I gain some health");
+				if(players[i].health > 160)
+				{
+					players[i].health = 160;
+					
+				}
+
+			}
+
+		}
+
+		wait(0.5);
+
+
 	}
-	level.crawlerround_nomusic = 1;
-	level notify( "crawler_round_starting" );
-	clientnotify( "crawler_start" );
-}
 
 
-crawler_round_stop()
-{
-	flag_clear( "crawler_round" );
-
-	if(!IsDefined (level.crawlerround_nomusic))
-	{
-		level.crawlerround_nomusic = 0;
-	}
-	level.crawlerround_nomusic = 0;
-	level notify( "crawler_round_ending" );
-	clientnotify( "crawler_stop" );
 }
