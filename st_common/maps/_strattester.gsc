@@ -5,8 +5,7 @@
 init_st_dvars()
 {
 	// requires a restart to take effect
-	init_dvar( "st_open_barriers", 			"1" );
-	init_dvar( "st_open_doors", 			"1" );
+	init_dvar( "st_open_doors_barriers", 	"1" );
 	init_dvar( "st_power", 					"1" );
 	init_dvar( "st_give_weapons", 			"1" );
 	init_dvar( "st_give_perks", 			"1" );
@@ -71,10 +70,32 @@ watch_dvar( dvar )
 on_player_spawn()
 {
 	level endon( "end_game" );
+	self endon( "disconnect" );
+
+	// hud
+	self thread maps\_strattester_hud::total_timer_hud();
+	self thread maps\_strattester_hud::round_timer_hud();
+	self thread maps\_strattester_hud::remaining_hud();
+	self thread maps\_strattester_hud::sph_hud();
+	self thread maps\_strattester_hud::zone_hud();
+	self thread backspeed_watcher();
 	
-	if ( GetDvar( "st_open_barriers" ) == "1" )
+	// give enough points to open the map
+	self.score = 500000;
+	if ( level.script == "nazi_zombie_factory" )
+	{
+		self.score = 650000;
+	}
+
+	open_doors_barriers = GetDvar( "st_open_doors_barriers" );
+	if ( open_doors_barriers == "1" || open_doors_barriers == "3" )
 	{
 		level thread maps\_strattester_util::break_all_barriers();
+	}
+
+	if ( open_doors_barriers == "1" || open_doors_barriers == "2" )
+	{
+		self thread maps\_strattester_util::open_doors();
 	}
 
 	if ( GetDvar( "st_power" ) == "1" && maps\_strattester_util::map_has_power() )
@@ -90,33 +111,6 @@ on_player_spawn()
 	if ( GetDvar( "st_give_weapons" ) == "1" )
 	{
 		self thread maps\_strattester_util::give_weapons();
-	}
-
-	self thread maps\_strattester_hud::total_timer_hud();
-
-	self thread maps\_strattester_hud::round_timer_hud();
-
-	self thread maps\_strattester_hud::remaining_hud();
-
-	self thread maps\_strattester_hud::sph_hud();
-
-	self thread maps\_strattester_hud::zone_hud();
-
-	self thread backspeed_watcher();
-
-	// give temp points to open up the map
-	self.score = 500000;
-
-	if ( GetDvar( "st_open_doors" ) == "1" )
-	{
-		self thread maps\_strattester_util::open_doors();
-	}
-
-	// reset the points
-	self.score = 500000;
-	if ( level.script == "nazi_zombie_factory" )
-	{
-		self.score = 650000;
 	}
 }
 
