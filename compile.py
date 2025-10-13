@@ -116,7 +116,7 @@ def move_to_pluto(mod_folder_name):
     shutil.copy2(iwd_path, pluto_mod_folder)
 
 def main():
-    print("Which strat tester mod do you want to build?\n")
+    print("Which mod do you want to build?\n")
     for i, (name, key) in enumerate(MOD_NAMES.items(), start=1):
         print(f"{i}. {name} ({key})")
 
@@ -146,8 +146,9 @@ def main():
     copy_tree(COMMON_DIR, mod_target)
     copy_tree(os.path.join(OVERRIDES_DIR, map_id), mod_target)
 
+    print("Copied to raw and mods successfully.\n")
+
     # now we can link it
-    print("Raw and mod folders copied successfully.\n")
     subprocess.run(
         [
             LINKER_PATH,
@@ -164,8 +165,6 @@ def main():
     copy_mod_fastfile(mod_folder_name)
     build_iwd(mod_folder_name)
     move_to_pluto(mod_folder_name)
-
-    print("Build complete, mod moved to Plutonium/storage/t4/mods\n")
 
 if __name__ == "__main__":
     main()
