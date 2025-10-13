@@ -2049,10 +2049,10 @@ chalk_round_hint()
 
 round_think()
 {
-	level.round_number = GetDvarInt("st_round_number");
+	level.round_number = GetDvarInt( "st_round_number" );
 	level.next_dog_round = level.round_number + 1;
-	level.dog_round_count = 5;
-	level.dog_health = 1600;
+
+	maps\_strat_tester_util::factory_calculate_dog_health();
 
 	maps\_strat_tester_util::round_pause( GetDvarInt( "st_round_start_delay" ) );
 

@@ -358,7 +358,7 @@ watch_dvar( dvar )
 	}
 }
 
-calculate_dog_health()
+sumpf_calculate_dog_health()
 {
     if ( level.round_number >= 5 )
     {
@@ -380,6 +380,11 @@ calculate_dog_health()
         level.dog_health = 1250;
         level.dog_round_count = 4;
     }
+    else if ( level.round_number >= 25 )
+    {
+        level.dog_health = 1250;
+        level.dog_round_count = 5;
+    }
 
     if ( level.dog_health > 1250 )
     {
@@ -387,11 +392,45 @@ calculate_dog_health()
     }
 }
 
+factory_calculate_dog_health()
+{
+    if ( level.round_number >= 5 )
+    {
+        level.dog_health = 400;
+        level.dog_round_count = 1;
+    }
+    else if ( level.round_number >= 10 )
+    {
+        level.dog_health = 900;
+        level.dog_round_count = 2;
+    }
+    else if ( level.round_number >= 15 )
+    {
+        level.dog_health = 1300;
+        level.dog_round_count = 3;
+    }
+    else if ( level.round_number >= 20 )
+    {
+        level.dog_health = 1600;
+        level.dog_round_count = 4;
+    }
+    else if ( level.round_number >= 25 )
+    {
+        level.dog_health = 1600;
+        level.dog_round_count = 5;
+    }
+
+    if ( level.dog_health > 1600 )
+    {
+        level.dog_health = 1600;
+    }
+}
+
 calculate_zombie_health()
 {
 	level endon( "end_game" );
 	
-	level.zombie_health = level.zombie_vars[ "zombie_health_start" ]; 
+	level.zombie_health = level.zombie_vars[ "zombie_health_start" ];
 
 	if ( GetDvar( "st_insta_kill" ) == "1" )
 	{

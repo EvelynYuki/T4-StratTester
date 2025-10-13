@@ -1176,7 +1176,7 @@ round_think()
 	//TUEY Set music state to round 1
 	setmusicstate( "WAVE_1" );
 
-	level.round_number = GetDvarInt("st_round_number");
+	level.round_number = GetDvarInt( "st_round_number" );
 	maps\_strat_tester_util::round_pause( GetDvarInt( "st_round_start_delay" ) );
 
 	if ( level.round_number != 1 )

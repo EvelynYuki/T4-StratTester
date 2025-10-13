@@ -48,12 +48,6 @@ apply_setup()
 	self thread sph_hud();
 	self thread zone_hud();
 	self thread backspeed_watcher();
-
-	// properly calculate the dog health
-	if ( level.script == "nazi_zombie_sumpf" || level.script == "nazi_zombie_factory" )
-	{
-		calculate_dog_health();
-	}
 	
 	// give enough points to open the map
 	self.score = 500000;
