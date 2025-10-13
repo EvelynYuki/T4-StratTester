@@ -30,8 +30,8 @@ init_st_dvars()
 	SetDvar( "st_zone_hud_value", 			"None" );
 
 	// dvars that the menu uses
-	SetDvar( "ui_has_power", maps\_strattester_util::map_has_power() );
-	SetDvar( "ui_has_perks", maps\_strattester_util::map_has_perks() );
+	SetDvar( "ui_has_power", maps\_strat_tester_util::map_has_power() );
+	SetDvar( "ui_has_perks", maps\_strat_tester_util::map_has_perks() );
 }
 
 init_dvar( dvar, value, watch )
@@ -72,11 +72,11 @@ on_player_spawn()
 	self endon( "disconnect" );
 
 	// hud
-	self thread maps\_strattester_hud::game_timer_hud();
-	self thread maps\_strattester_hud::round_timer_hud();
-	self thread maps\_strattester_hud::remaining_hud();
-	self thread maps\_strattester_hud::sph_hud();
-	self thread maps\_strattester_hud::zone_hud();
+	self thread maps\_strat_tester_hud::game_timer_hud();
+	self thread maps\_strat_tester_hud::round_timer_hud();
+	self thread maps\_strat_tester_hud::remaining_hud();
+	self thread maps\_strat_tester_hud::sph_hud();
+	self thread maps\_strat_tester_hud::zone_hud();
 	self thread backspeed_watcher();
 	
 	// give enough points to open the map
@@ -89,27 +89,27 @@ on_player_spawn()
 	open_doors_barriers = GetDvar( "st_open_doors_barriers" );
 	if ( open_doors_barriers == "1" || open_doors_barriers == "3" )
 	{
-		level thread maps\_strattester_util::break_all_barriers();
+		level thread maps\_strat_tester_util::break_all_barriers();
 	}
 
 	if ( open_doors_barriers == "1" || open_doors_barriers == "2" )
 	{
-		self thread maps\_strattester_util::open_doors();
+		self thread maps\_strat_tester_util::open_doors();
 	}
 
-	if ( GetDvar( "st_power" ) == "1" && maps\_strattester_util::map_has_power() )
+	if ( GetDvar( "st_power" ) == "1" && maps\_strat_tester_util::map_has_power() )
 	{
-		level thread maps\_strattester_util::turn_on_power();
+		level thread maps\_strat_tester_util::turn_on_power();
 	}
 
 	if ( GetDvar( "st_give_perks" ) == "1" )
 	{
-		self thread maps\_strattester_util::give_perks();
+		self thread maps\_strat_tester_util::give_perks();
 	}
 
 	if ( GetDvar( "st_give_weapons" ) == "1" )
 	{
-		self thread maps\_strattester_util::give_weapons();
+		self thread maps\_strat_tester_util::give_weapons();
 	}
 }
 

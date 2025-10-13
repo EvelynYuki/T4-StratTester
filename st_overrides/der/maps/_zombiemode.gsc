@@ -594,7 +594,7 @@ init_dvars()
 
 	SetDvar( "revive_trigger_radius", "60" ); 
 
-	maps\_strattester::init_st_dvars();
+	maps\_strat_tester::init_st_dvars();
 }
 
 initZombieLeaderboardData()
@@ -1046,7 +1046,7 @@ onPlayerSpawned()
 				self.stats["headshots"] = 0;
 				self.stats["zombie_gibs"] = 0;
 
-				self thread maps\_strattester::on_player_spawn();
+				self thread maps\_strat_tester::on_player_spawn();
 			}
 		}
 	}
@@ -1460,8 +1460,8 @@ round_spawning()
 #/
 
 	// calc from strat tester script
-	maps\_strattester::calculate_zombie_speed();
-	maps\_strattester::calculate_zombie_health();
+	maps\_strat_tester::calculate_zombie_speed();
+	maps\_strat_tester::calculate_zombie_health();
 
 	count = 0; 
 
@@ -2054,7 +2054,7 @@ round_think()
 	level.dog_round_count = 5;
 	level.dog_health = 1600;
 
-	maps\_strattester::round_pause( GetDvarInt( "st_round_start_delay" ) );
+	maps\_strat_tester::round_pause( GetDvarInt( "st_round_start_delay" ) );
 
 	if ( level.round_number != 1 ) {
 		level.first_round = false;

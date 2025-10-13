@@ -13,7 +13,7 @@ game_timer_hud()
 	while ( true )
 	{
 		level.game_time++;
-		SetDvar( "st_game_timer_value", maps\_strattester_util::format_seconds( level.game_time ) );
+		SetDvar( "st_game_timer_value", maps\_strat_tester_util::format_seconds( level.game_time ) );
 		wait 1;
 	}
 }
@@ -32,7 +32,7 @@ round_timer_hud()
 		while ( true )
 		{
 			level.round_time = Int( GetTime() / 1000 ) - level.current_round_start_time;
-			SetDvar( "st_round_timer_value", maps\_strattester_util::format_seconds( level.round_time ) );
+			SetDvar( "st_round_timer_value", maps\_strat_tester_util::format_seconds( level.round_time ) );
 			wait 0.5;
 		}
 	}
@@ -96,7 +96,7 @@ zone_hud()
 	while ( true )
 	{
 		wait_network_frame();
-		zone = self maps\_strattester_util::get_current_zone();
+		zone = self maps\_strat_tester_util::get_current_zone();
 
 		if ( zone == "" )
 		{

@@ -35,9 +35,10 @@ Some features may require require a map restart.
 - Toggle the behavior of insta-kill rounds
 
 ## Building (For Modders)
-1. Clone the repo to the root of your World at War mod tools install
-2. Run `precompile.py` and select the map you want
-3. Use [mod tools](https://mega.nz/#!5kwyCYYQ!Onn3s3SfJjrombt7b1lUOcFYAtzhg9T_X7c4SvJljbs) and the [UGX v1.1 launcher patch](https://mega.nz/file/N51xjLgI#ZhrvgwGOWnrodG12WlTZRYNiay-aQhOzmMejx9fC_ko) to build, make sure to select the scripts individually in the file list, do not select the menu files!
+1. Download and install the [WAW Mod Tools](https://mega.nz/#!5kwyCYYQ!Onn3s3SfJjrombt7b1lUOcFYAtzhg9T_X7c4SvJljbs) and the [UGX v1.1 launcher patch](https://mega.nz/file/N51xjLgI#ZhrvgwGOWnrodG12WlTZRYNiay-aQhOzmMejx9fC_ko)
+    - Extract everything to the root of your game folder (extract the launcher patch after), it wont mess with any vanilla files
+2. Clone the repo to the root of your game folder
+3. Run `compile.py` and select the map you want, it will automatically move the compiled mod to `%LocalAppData%/Plutonium/storage/t4/mods`
 
 ## Credits
 - Wonder - Asking me to do this in the first place

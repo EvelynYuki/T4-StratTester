@@ -433,7 +433,7 @@ init_dvars()
 		SetDvar( "magic_box_explore_only", "1" );
 	}
 
-	maps\_strattester::init_st_dvars();
+	maps\_strat_tester::init_st_dvars();
 }
 
 initZombieLeaderboardData()
@@ -749,7 +749,7 @@ onPlayerSpawned()
 				self maps\_zombiemode_score::set_player_score_hud( true ); 
 				self thread player_zombie_breadcrumb();
 
-				self thread maps\_strattester::on_player_spawn();
+				self thread maps\_strat_tester::on_player_spawn();
 			}
 		}
 	}
@@ -1616,7 +1616,7 @@ round_think()
 	//setmusicstate( "WAVE_1" );
 
 	level.round_number = GetDvarInt("st_round_number");
-	maps\_strattester::round_pause( GetDvarInt( "st_round_start_delay" ) );
+	maps\_strat_tester::round_pause( GetDvarInt( "st_round_start_delay" ) );
 
 	if ( level.round_number != 1 ) {
 		level.first_round = false;
@@ -1635,8 +1635,8 @@ round_think()
 		level.round_timer = level.zombie_vars["zombie_round_time"]; 
 
 		// calc from strat tester script
-		maps\_strattester::calculate_zombie_speed();
-		maps\_strattester::calculate_zombie_health();
+		maps\_strat_tester::calculate_zombie_speed();
+		maps\_strat_tester::calculate_zombie_health();
 
 		add_later_round_spawners();
 
