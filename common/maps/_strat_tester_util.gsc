@@ -358,6 +358,35 @@ watch_dvar( dvar )
 	}
 }
 
+calculate_dog_health()
+{
+    if ( level.round_number >= 5 )
+    {
+        level.dog_health = 350;
+        level.dog_round_count = 1;
+    }
+    else if ( level.round_number >= 10 )
+    {
+        level.dog_health = 700;
+        level.dog_round_count = 2;
+    }
+    else if ( level.round_number >= 15 )
+    {
+        level.dog_health = 1000;
+        level.dog_round_count = 3;
+    }
+    else if ( level.round_number >= 20 )
+    {
+        level.dog_health = 1250;
+        level.dog_round_count = 4;
+    }
+
+    if ( level.dog_health > 1250 )
+    {
+        level.dog_health = 1250;
+    }
+}
+
 calculate_zombie_health()
 {
 	level endon( "end_game" );
