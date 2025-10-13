@@ -12,19 +12,18 @@ init_st_dvars()
 	init_dvar( "st_fixed_backspeed", 		"1", true ); // this does not require a restart but we need to put it somewhere
 
 	// hud toggles
-	init_dvar( "st_total_timer_hud", 		"1" );
-	init_dvar( "st_round_timer_hud", 		"1" );
+	init_dvar( "st_ingame_timers", 			"1" );
 	init_dvar( "st_remaining_hud", 			"0" );
 	init_dvar( "st_sph_hud", 				"0" );
 	init_dvar( "st_zone_hud", 				"0" );
 
-	// round stuff
+	// rounds
 	init_dvar( "st_round_number", 			"100" );
 	init_dvar( "st_round_start_delay", 		"5" );
 	init_dvar( "st_insta_kill", 			"0" );
 
 	// hud values
-	SetDvar( "st_total_timer_value", 		"0:00" );
+	SetDvar( "st_game_timer_value", 		"0:00" );
 	SetDvar( "st_round_timer_value", 		"0:00" );
 	SetDvar( "st_remaining_hud_value", 		"0" );
 	SetDvar( "st_sph_hud_value", 			"0" );
@@ -73,7 +72,7 @@ on_player_spawn()
 	self endon( "disconnect" );
 
 	// hud
-	self thread maps\_strattester_hud::total_timer_hud();
+	self thread maps\_strattester_hud::game_timer_hud();
 	self thread maps\_strattester_hud::round_timer_hud();
 	self thread maps\_strattester_hud::remaining_hud();
 	self thread maps\_strattester_hud::sph_hud();

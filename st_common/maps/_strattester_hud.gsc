@@ -2,7 +2,7 @@
 #include common_scripts\utility;
 #include maps\_zombiemode_utility;
 
-total_timer_hud()
+game_timer_hud()
 {
 	level endon( "end_game" );
 	flag_wait( "all_players_connected" );
@@ -13,7 +13,7 @@ total_timer_hud()
 	while ( true )
 	{
 		level.game_time++;
-		SetDvar( "st_total_timer_value", maps\_strattester_util::format_seconds( level.game_time ) );
+		SetDvar( "st_game_timer_value", maps\_strattester_util::format_seconds( level.game_time ) );
 		wait 1;
 	}
 }

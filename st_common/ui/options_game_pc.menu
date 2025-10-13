@@ -73,11 +73,10 @@
 		CHOICE_DVARSTRINGLIST_VIS( 30, "Turn on Power", st_power,   { "@MENU_YES"; "1"; "@MENU_NO"; "0" }, ;, when( dvarBool( ui_has_perks ) && dvarBool( ui_has_power ) ) )
 
 		// hud options
-		CHOICE_SECTION_TITLE( 32, "HUD OPTIONS" )
-		CHOICE_DVARSTRINGLIST( 33, "Total Timer", st_total_timer_hud, { "@MENU_YES"; "1"; "@MENU_NO"; "0" }, ; )
-		CHOICE_DVARSTRINGLIST( 34, "Round Timer", st_round_timer_hud, { "@MENU_YES"; "1"; "@MENU_NO"; "0" }, ; )
-		CHOICE_DVARSTRINGLIST( 35, "Remaining Zombies", st_remaining_hud, { "@MENU_YES"; "1"; "@MENU_NO"; "0" }, ; )
-		CHOICE_DVARSTRINGLIST( 36, "Seconds Per Horde", st_sph_hud, { "@MENU_YES"; "1"; "@MENU_NO"; "0" }, ; )
-		CHOICE_DVARSTRINGLIST_VIS( 37, "Current Zone", st_zone_hud, { "@MENU_YES"; "1"; "@MENU_NO"; "0" }, ;, when( dvarString( "mapname" ) == "nazi_zombie_factory" ) )
+		CHOICE_SECTION_TITLE( 31, "HUD OPTIONS" )
+		CHOICE_DVARSTRINGLIST( 32, "In-Game Timers", st_ingame_timers, { "Both"; "1"; "Game Timer Only"; "2"; "Round Timer Only"; "3"; "@MENU_NO"; "0" }, ; )
+		CHOICE_DVARSTRINGLIST( 33, "Remaining Zombies", st_remaining_hud, { "@MENU_YES"; "1"; "@MENU_NO"; "0" }, ; )
+		CHOICE_DVARSTRINGLIST( 34, "Seconds Per Horde", st_sph_hud, { "@MENU_YES"; "1"; "@MENU_NO"; "0" }, ; )
+		CHOICE_DVARSTRINGLIST_VIS( 35, "Current Zone", st_zone_hud, { "@MENU_YES"; "1"; "@MENU_NO"; "0" }, ;, when( dvarString( "mapname" ) == "nazi_zombie_factory" ) )
 	}
 }
