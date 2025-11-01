@@ -2,7 +2,7 @@
 A mod for creating, testing, and learning new strategies in Call of Duty: World at War.
 
 ## Installing
-1. Download [the latest version's zip file](https://gitlab.com/-/project/68905691/uploads/d9d0fc8cf904dd74b6c67855d42b026d/WAW_Strat_Tester_v1.3.zip).
+1. Download [the latest version's zip file](https://gitlab.com/-/project/68905691/uploads/290d5292920a1c36ed7923ac08db256b/WAW-StratTester-2.0.zip).
 2. Extract the mods for each map to your mods folder, it is different if you are on Plutonium or Steam. If the mods folder does not exist, create it.
     - Steam: `%localappdata%\Activision\CoDWAW\mods`
     - Plutonium: `%localappdata%\Plutonium\storage\t4\mods`
@@ -28,12 +28,17 @@ Some features may require require a map restart.
 - Zombies Remaining
 - Seconds Per Horde
 - Health Bar
-- Current Zone (for maps that have them)
+- Current Zone (Der Riese Only)
 
 ### Round Options
 - Set starting round
 - Set a round starting delay to navigate to where you need to start the round at game start
 - Toggle the behavior of insta-kill rounds
+
+### Map Specific Options
+- Option to set the spawn location on Verruckt
+- Option to toggle Fixed Waffe on Der Riese
+- 
 
 ## Building (For Modders)
 1. Download and install the [WAW Mod Tools](https://mega.nz/#!5kwyCYYQ!Onn3s3SfJjrombt7b1lUOcFYAtzhg9T_X7c4SvJljbs) and the [UGX v1.1 launcher patch](https://mega.nz/file/N51xjLgI#ZhrvgwGOWnrodG12WlTZRYNiay-aQhOzmMejx9fC_ko)
