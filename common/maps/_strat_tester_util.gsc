@@ -4,7 +4,7 @@
 
 turn_on_power()
 {
-    level endon( "end_game" );
+    level endon( "intermission" );
 
     host = get_players()[0];
     flag_wait( "all_players_connected" );
@@ -24,7 +24,7 @@ turn_on_power()
     }
 
     // on der riese, open up pack a punch
-    if ( level.script == "nazi_zombie_prototype" )
+    if ( level.script == "nazi_zombie_factory" )
     {
         level thread open_pap();
     }
@@ -32,7 +32,7 @@ turn_on_power()
 
 open_pap()
 {
-    level endon( "end_game" );
+    level endon( "intermission" );
 
     // link teleporters
     trigger = GetEnt( "trigger_teleport_core", "targetname" );
@@ -52,23 +52,21 @@ open_pap()
 
 give_perks()
 {
-    level endon( "end_game" );
+    level endon( "intermission" );
     self endon( "disconnect" );
 
     // verruckt has different perk setups between sides
     if ( level.script == "nazi_zombie_asylum" )
     {
-        // quick side
-        if ( GetDvar( "st_asylum_side" ) == "qs" )
+        self give_perk( "specialty_armorvest" );
+
+        if ( GetDvar( "st_spawn_location" ) == "jugg_side" )
         {
-            self give_perk( "specialty_armorvest" );
-            self give_perk( "specialty_fastreload" );
+            self give_perk( "specialty_rof" );
         }
-        // jug side
         else
         {
-            self give_perk( "specialty_armorvest" );
-            self give_perk( "specialty_rof" );
+            self give_perk( "specialty_fastreload" );
         }
     }
     else if ( level.script == "nazi_zombie_sumpf" )
@@ -110,25 +108,32 @@ give_perk( perk )
 
 give_weapons()
 {
-    level endon( "end_game" );
+    level endon( "intermission" );
     self endon( "disconnect" );
 
     if ( level.script == "nazi_zombie_prototype" )
     {
         self TakeWeapon( "zombie_colt" );
 
-        self GiveWeapon( "ray_gun" );
+        self GiveWeapon( "thompson" );
         self GiveWeapon( "m2_flamethrower_zombie" );
-
         self SwitchToWeapon( "m2_flamethrower_zombie" );
     }
     else if ( level.script == "nazi_zombie_asylum" )
     {
         self TakeWeapon( "zombie_colt");
 
-        self GiveWeapon( "ray_gun");
+        spawn_location = GetDvar( "st_spawn_location" );
+        if ( spawn_location == "jugg_side" )
+        {
+            self GiveWeapon( "mp40" );
+        }
+        else
+        {
+            self GiveWeapon( "thompson" );
+        }
+        
         self GiveWeapon( "m2_flamethrower_zombie" );
-
         self SwitchToWeapon( "m2_flamethrower_zombie" );
     }
     else if ( level.script == "nazi_zombie_sumpf" )
@@ -137,7 +142,6 @@ give_weapons()
 
         self GiveWeapon( "zombie_mg42" );
         self GiveWeapon( "tesla_gun" );
-
         self SwitchToWeapon( "tesla_gun" );
     }
     else if ( level.script == "nazi_zombie_factory" )
@@ -145,16 +149,16 @@ give_weapons()
         self TakeWeapon( "zombie_colt" );
 
         self maps\_zombiemode_cymbal_monkey::player_give_cymbal_monkey();
+
         self GiveWeapon( "zombie_shotgun_upgraded" );
         self GiveWeapon( "tesla_gun_upgraded" );
-
         self SwitchToWeapon( "tesla_gun_upgraded" );
     }
 }
 
 get_current_zone()
 {
-    level endon( "end_game" );
+    level endon( "intermission" );
     self endon( "disconnect" );
 
     if ( level.script == "nazi_zombie_prototype" || level.script == "nazi_zombie_asylum" )
@@ -182,7 +186,71 @@ get_current_zone()
         }
     }
 
-    return current_zone;
+    return localize_zone( to_upper( current_zone ) );
+}
+
+localize_zone( zone_name )
+{
+    if ( zone_name == "" )
+    {
+        return "None";
+    }
+
+    if ( zone_name == "RECEIVER_ZONE" )             return "Mainframe";
+    if ( zone_name == "OUTSIDE_WEST_ZONE" )         return "Outside Warehouse";
+    if ( zone_name == "OUTSIDE_EAST_ZONE" )         return "Outside Laboratory";
+    if ( zone_name == "OUTSIDE_SOUTH_ZONE" )        return "Courtyard";
+    if ( zone_name == "WNUEN_ZONE" )                return "Laboratory";
+    if ( zone_name == "WNUEN_BRIDGE_ZONE" )         return "Bridge Laboratory Side";
+    if ( zone_name == "BRIDGE_ZONE" )               return "Bridge Warehouse Side";
+    if ( zone_name == "TP_EAST_ZONE" )              return "Teleporter A";
+    if ( zone_name == "TP_WEST_ZONE" )              return "Teleporter B";
+    if ( zone_name == "TP_SOUTH_ZONE" )             return "Teleporter C";
+    if ( zone_name == "WAREHOUSE_TOP_ZONE" )        return "Upper Warehouse";
+    if ( zone_name == "WAREHOUSE_BOTTOM_ZONE" )     return "Warehouse";
+
+    return zone_name; // zone name as the fallback
+}
+
+to_upper(text)
+{
+    new_text = "";
+
+    for ( i = 0; i < text.size; i++ )
+    {
+        char = text[i];
+
+        if ( char == "a" ) char = "A";
+        else if ( char == "b" ) char = "B";
+        else if ( char == "c" ) char = "C";
+        else if ( char == "d" ) char = "D";
+        else if ( char == "e" ) char = "E";
+        else if ( char == "f" ) char = "F";
+        else if ( char == "g" ) char = "G";
+        else if ( char == "h" ) char = "H";
+        else if ( char == "i" ) char = "I";
+        else if ( char == "j" ) char = "J";
+        else if ( char == "k" ) char = "K";
+        else if ( char == "l" ) char = "L";
+        else if ( char == "m" ) char = "M";
+        else if ( char == "n" ) char = "N";
+        else if ( char == "o" ) char = "O";
+        else if ( char == "p" ) char = "P";
+        else if ( char == "q" ) char = "Q";
+        else if ( char == "r" ) char = "R";
+        else if ( char == "s" ) char = "S";
+        else if ( char == "t" ) char = "T";
+        else if ( char == "u" ) char = "U";
+        else if ( char == "v" ) char = "V";
+        else if ( char == "w" ) char = "W";
+        else if ( char == "x" ) char = "X";
+        else if ( char == "y" ) char = "Y";
+        else if ( char == "z" ) char = "Z";
+
+        new_text += char;
+    }
+
+    return new_text;
 }
 
 is_in_zone( zone_name )
@@ -206,39 +274,69 @@ is_in_zone( zone_name )
 
 open_doors()
 {
+    spawn_location = GetDvar( "st_spawn_location" );
+    is_jugg_side = spawn_location == "jugg_side";
+    is_quick_side = spawn_location == "quick_side";
+
     doors = GetEntArray( "zombie_door", "targetname" );
     for ( i = 0; i < doors.size; i++ )
     {
+        if ( !IsDefined( doors[i].target ) )
+        {
+            continue;
+        }
+
+        door_target = doors[i].target;
+        
+        // handle specific sides on verruckt
+        if ( level.script == "nazi_zombie_asylum" )
+        {
+            if ( is_jugg_side && door_target == "auto50" ) continue;
+            if ( is_jugg_side && door_target == "auto76" ) continue;
+            if ( is_jugg_side && door_target == "auto91" ) continue;
+            if ( is_jugg_side && door_target == "auto143" ) continue;
+            if ( is_jugg_side && door_target == "auto228" ) continue;
+            
+            // quick revive side
+            if ( is_quick_side && door_target == "auto172" ) continue;
+            if ( is_quick_side && door_target == "auto134" ) continue;
+        }
+
         doors[i] notify( "trigger", self, true );
         wait 0.05;
     }
 
-    zombie_double_doors = GetEntArray( "zombie_double_door", "targetname" );
-    for ( i = 0; i < zombie_double_doors.size; i++ )
+    // verruckt gets mad if you do this
+    if ( level.script != "nazi_zombie_asylum" )
     {
-        zombie_double_doors[i] notify( "trigger", self, true );
-        wait 0.05;
+        zombie_double_doors = GetEntArray( "zombie_double_door", "targetname" );
+        for ( i = 0; i < zombie_double_doors.size; i++ )
+        {
+            zombie_double_doors[i] notify( "trigger", self, true );
+            wait 0.05;
+        }
     }
 
     debris = GetEntArray( "zombie_debris", "targetname" );
     for ( i = 0; i < debris.size; i++ )
     {
+        if ( !IsDefined( debris[i].target ) )
+        {
+            continue;
+        }
+
+        debris_target = debris[i].target;
+
         // both nacht stairs
-        if ( level.script == "nazi_zombie_prototype" && debris[i].target == "upstairs_blocker" ) continue;
-        if ( level.script == "nazi_zombie_prototype" && debris[i].target == "upstairs_blocker2" ) continue;
+        if ( level.script == "nazi_zombie_prototype" && debris_target == "upstairs_blocker" ) continue;
+        if ( level.script == "nazi_zombie_prototype" && debris_target == "upstairs_blocker2" ) continue;
 
         // riese thompson stairs
         if ( level.script == "nazi_zombie_factory" && i == 1 ) continue;
 
-        // handle both sides on verruckt
-        if ( level.script == "nazi_zombie_asylum" )
-        {
-            // the old logic for now
-            if ( debris[i].target != "south_upstairs_blocker" )
-            {
-                continue;
-            }
-        }
+        // handle specific sides on verruckt
+        if ( level.script == "nazi_zombie_asylum" && is_jugg_side && debris_target == "north_upstairs_blocker" ) continue;
+        if ( level.script == "nazi_zombie_asylum" && is_quick_side && debris_target == "south_upstairs_blocker" ) continue;
 
         debris[i] notify( "trigger", self, true );
         wait 0.05;
@@ -341,7 +439,7 @@ init_dvar( dvar, value, watch )
 
 watch_dvar( dvar )
 {
-	level endon( "end_game" );
+	level endon( "intermission" );
 
 	value = GetDvar( dvar );
 	while ( true )
@@ -428,7 +526,7 @@ factory_calculate_dog_health()
 
 calculate_zombie_health()
 {
-	level endon( "end_game" );
+	level endon( "intermission" );
 	
 	level.zombie_health = level.zombie_vars[ "zombie_health_start" ];
 
@@ -457,7 +555,7 @@ calculate_zombie_health()
 
 calculate_zombie_speed()
 {
-	level endon( "end_game" );
+	level endon( "intermission" );
 
 	level.zombie_vars[ "zombie_spawn_delay" ] = 2;
 	level.zombie_move_speed = 1;
@@ -479,7 +577,7 @@ calculate_zombie_speed()
 
 round_pause( delay )
 {
-	level endon( "end_game" );
+	level endon( "intermission" );
 
 	if ( !IsDefined( delay ) )
 	{

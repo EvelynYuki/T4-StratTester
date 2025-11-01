@@ -25,7 +25,7 @@ COMMON_DIR = os.path.join(CWD, "common")
 OVERRIDES_DIR = os.path.join(CWD, "overrides")
 
 LOCALAPPDATA = os.environ.get("LOCALAPPDATA") or ""
-PLUTO_MODS_DIR = os.path.join(LOCALAPPDATA, "Plutonium", "storage", "t4", "mods")
+PLUTO_MODS_DIR = os.path.join(LOCALAPPDATA, "Plutonium-staging", "storage", "t4", "mods")
 
 def copy_tree(src, dst):
     if not os.path.exists(src):
@@ -115,20 +115,7 @@ def move_to_pluto(mod_folder_name):
     shutil.copy2(ff_path, pluto_mod_folder)
     shutil.copy2(iwd_path, pluto_mod_folder)
 
-def main():
-    print("Which mod do you want to build?\n")
-    for i, (name, key) in enumerate(MOD_NAMES.items(), start=1):
-        print(f"{i}. {name} ({key})")
-
-    choice = input("\nEnter number: ").strip()
-    try:
-        id = int(choice) - 1
-        map_name, map_id = list(MOD_NAMES.items())[id]
-    except (ValueError, IndexError):
-        print("Invalid choice.\n")
-        return
-    
-    # "nacht_strat_tester"
+def build_mod(map_name, map_id):
     mod_folder_name = f"^5Strat Tester ^2- v{VERSION} - ^3{map_name}"
     mod_target = os.path.join(MODS_DIR, mod_folder_name)
     print(f"Preprocessing {mod_folder_name}\n")
@@ -165,6 +152,30 @@ def main():
     copy_mod_fastfile(mod_folder_name)
     build_iwd(mod_folder_name)
     move_to_pluto(mod_folder_name)
+
+def main():
+    print("Which mod do you want to build?\n")
+    
+    for i, (name, key) in enumerate(MOD_NAMES.items(), start=1):
+        print(f"{i}. {name} ({key})")
+        
+    print("5. Compile all mods")
+
+    choice = input("\nEnter number: ").strip()
+
+    if choice == "5":
+        for map_name, map_id in MOD_NAMES.items():
+            build_mod(map_name, map_id)
+        return
+
+    try:
+        id = int(choice) - 1
+        map_name, map_id = list(MOD_NAMES.items())[id]
+    except (ValueError, IndexError):
+        print("Invalid choice.\n")
+        return
+
+    build_mod(map_name, map_id)
 
 if __name__ == "__main__":
     main()

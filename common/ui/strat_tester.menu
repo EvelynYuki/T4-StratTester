@@ -135,7 +135,7 @@
 			name				"sph_hud_text"
 			type				ITEM_TYPE_TEXT
 			rect 				3 3 0 0
-            exp                 rect Y(17)
+            exp                 rect Y(19)
 			forecolor			1 1 1 1
 			textscale			TEXTSIZE_DEFAULT
 			textstyle			ITEM_TEXTSTYLE_SHADOWED
@@ -159,13 +159,69 @@
 			name				"zone_hud_text"
 			type				ITEM_TYPE_TEXT
 			rect 				3 3 0 0
-            exp                 rect Y(32)
+            exp                 rect Y(35)
 			forecolor			1 1 1 1
 			textscale			TEXTSIZE_DEFAULT
 			textstyle			ITEM_TEXTSTYLE_SHADOWED
 			textfont			UI_FONT_NORMAL
 			textalign			ITEM_ALIGN_TOP_LEFT
 			exp 				text("Zone: " + dvarString("st_zone_hud_value"))
+			visible				1
+			decoration
+		}
+	}
+
+	#define HEALTH_BAR_W	111
+	#define HEALTH_BAR_H	5
+	#define HEALTH_VALUE_X	(HEALTH_BAR_W + 5.5)
+	#define HEALTH_VALUE_Y	(HEALTH_Y + 10.2)
+	#define HEALTH_Y		-107
+	#define HEALTH_X		1.5
+	#define HEALTH_BOARDER	(HEALTH_X * 2)
+
+	menuDef
+	{
+		name				"health_bar"
+		rect				0 0 0 0 HORIZONTAL_ALIGN_LEFT VERTICAL_ALIGN_BOTTOM
+		fullscreen			0
+		visible				when(dvarString("st_health_hud") == "1" )
+
+		itemDef
+		{
+			name				"health_bar_background_image"
+			type				ITEM_TYPE_SCALEFORM
+			style				WINDOW_STYLE_SHADER
+			rect				0 HEALTH_Y (HEALTH_BAR_W + HEALTH_BOARDER) (HEALTH_BAR_H + HEALTH_BOARDER)
+			foreColor			0 0 0 0.35
+			background			"black"
+			visible				1
+			decoration
+		}
+
+		itemDef
+		{
+			name				"health_bar_image"
+			type				ITEM_TYPE_SCALEFORM
+			style				WINDOW_STYLE_SHADER
+			rect				HEALTH_X (HEALTH_Y + HEALTH_X) HEALTH_BAR_W HEALTH_BAR_H
+			exp					rect W(dvarInt("st_hud_health_bar_width"))
+			foreColor			1 1 1 0.85
+			background			"white"
+			visible				1
+			decoration
+		}
+
+		itemDef
+		{
+			name				"health_bar_value"
+			type				ITEM_TYPE_TEXT
+			rect 				HEALTH_VALUE_X HEALTH_VALUE_Y 0 0
+			foreColor			1 1 1 1
+			textScale			TEXTSIZE_SMALL
+			textStyle			ITEM_TEXTSTYLE_SHADOWED
+			textFont			UI_FONT_NORMAL
+			textalign			ITEM_ALIGN_LEFT
+			exp					text(dvarInt("st_hud_health_bar_value"))
 			visible				1
 			decoration
 		}

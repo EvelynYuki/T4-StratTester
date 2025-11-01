@@ -11,13 +11,15 @@ init_dvars()
 	init_dvar( "st_power", 					"1" );
 	init_dvar( "st_give_weapons", 			"1" );
 	init_dvar( "st_give_perks", 			"1" );
-	init_dvar( "st_fixed_backspeed", 		"1", true ); // this does not require a restart but we need to put it somewhere
+	init_dvar( "st_fixed_backspeed", 		"1" );
+	init_dvar( "st_spawn_location", 		"jugg_side" );
 
 	// hud toggles
 	init_dvar( "st_ingame_timers", 			"1" );
 	init_dvar( "st_remaining_hud", 			"0" );
 	init_dvar( "st_sph_hud", 				"0" );
 	init_dvar( "st_zone_hud", 				"0" );
+	init_dvar( "st_health_hud", 			"1" );
 
 	// rounds
 	init_dvar( "st_round_number", 			"100" );
@@ -29,16 +31,14 @@ init_dvars()
 	SetDvar( "st_round_timer_value", 		"0:00" );
 	SetDvar( "st_remaining_hud_value", 		"0" );
 	SetDvar( "st_sph_hud_value", 			"0" );
+	SetDvar( "st_hud_health_bar_width", 	"100" );
+	SetDvar( "st_hud_health_bar_value", 	"100" );
 	SetDvar( "st_zone_hud_value", 			"None" );
-
-	// dvars that the menu uses
-	SetDvar( "ui_has_power", map_has_power() );
-	SetDvar( "ui_has_perks", map_has_perks() );
 }
 
 apply_setup()
 {
-	level endon( "end_game" );
+	level endon( "intermission" );
 	self endon( "disconnect" );
 
 	// hud
@@ -47,6 +47,7 @@ apply_setup()
 	self thread remaining_hud();
 	self thread sph_hud();
 	self thread zone_hud();
+	self thread health_bar_hud();
 	self thread backspeed_watcher();
 	
 	// give enough points to open the map
@@ -85,18 +86,17 @@ apply_setup()
 
 backspeed_watcher()
 {
-	level endon( "end_game" );
+	level endon( "intermission" );
 	self endon( "disconnect" );
 
 	if ( GetDvar( "st_fixed_backspeed" ) == "1" )
 	{
-		self SetClientDvars( "player_backSpeedScale", "1", "player_strafeSpeedScale", "1" );
+		SetDvar( "player_backSpeedScale", "1" );
+		SetDvar( "player_strafeSpeedScale", "1" );
 	} 
 	else
 	{
-		self SetClientDvars( "player_backSpeedScale", "0.7", "player_strafeSpeedScale", "0.8" );
+		SetDvar( "player_backSpeedScale", "0.7" );
+		SetDvar( "player_strafeSpeedScale", "0.8" );
 	}
-
-	level waittill( "st_fixed_backspeed_changed" );
-	self thread backspeed_watcher();
 }

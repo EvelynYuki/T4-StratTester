@@ -10,7 +10,7 @@ A mod for creating, testing, and learning new strategies in Call of Duty: World 
     - You can change the strat tester settings by going to the ingame `Game Options` menu.
 
 ## Features
-Not every feature is on every map, such as the zone hud on Nacht.
+Not every feature is on every map, such as the zone hud on Nacht Der Untoten.
 
 Some features may require require a map restart.
 
@@ -27,6 +27,7 @@ Some features may require require a map restart.
 - Round Timer
 - Zombies Remaining
 - Seconds Per Horde
+- Health Bar
 - Current Zone (for maps that have them)
 
 ### Round Options

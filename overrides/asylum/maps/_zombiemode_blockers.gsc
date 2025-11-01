@@ -248,11 +248,11 @@ door_think()
 				
 				// get all trigs, we might want a trigger on both sides
 				// of some junk sometimes
-				all_trigs = getentarray( self.target, "target" ); 
+				/*all_trigs = getentarray( self.target, "target" ); 
 				for( i = 0; i < all_trigs.size; i++ )
 				{
 					all_trigs[i] delete(); 
-				}
+				}*/
 	
 				break; 	
 			}
