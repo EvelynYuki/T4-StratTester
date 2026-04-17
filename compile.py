@@ -2,7 +2,7 @@ import os
 import subprocess
 import shutil
 
-VERSION = "2.0"
+VERSION = "2.1"
 
 MOD_NAMES = {
     "Nacht Der Untoten":    "prototype",

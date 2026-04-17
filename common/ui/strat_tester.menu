@@ -21,7 +21,7 @@
 			textfont			UI_FONT_BIG
 			textalign			ITEM_ALIGN_TOP_RIGHT
 			exp					rect Y(2 + (dvarInt("cg_drawFPS") * 18) + (dvarInt("cg_drawFPS") * dvarInt("onlinegame") * 9) + HUD_OFFSET)
-			exp					text("Strat Tester v2.0");
+			exp					text("Strat Tester v2.1");
 			visible				1
 			decoration
 		}
