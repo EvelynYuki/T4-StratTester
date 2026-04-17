@@ -16,7 +16,7 @@ debug_blocker_targets()
         {
             if ( IsDefined( doors[i].target ) )
             {
-                print3d( doors[i].origin + ( 0, 0, 39 ), doors[i].target, ( 1, 1, 1 ), 1, 0.8 );
+                Print3D( doors[i].origin + ( 0, 0, 39 ), doors[i].target, ( 1, 1, 1 ), 1, 0.8 );
             }
         }
 
@@ -25,7 +25,7 @@ debug_blocker_targets()
         {
             if ( IsDefined( zombie_double_doors[i].target ) )
             {
-                print3d( zombie_double_doors[i].origin + ( 0, 0, 39 ), zombie_double_doors[i].target, ( 1, 1, 1 ), 1, 0.8 );
+                Print3D( zombie_double_doors[i].origin + ( 0, 0, 39 ), zombie_double_doors[i].target, ( 1, 1, 1 ), 1, 0.8 );
             }
         }
 
@@ -34,7 +34,7 @@ debug_blocker_targets()
         {
             if ( IsDefined( debris[i].target ) )
             {
-                print3d( debris[i].origin + ( 0, 0, 39 ), debris[i].target, ( 1, 1, 1 ), 1, 0.8 );
+                Print3D( debris[i].origin + ( 0, 0, 39 ), debris[i].target, ( 1, 1, 1 ), 1, 0.8 );
             }
         }
 
