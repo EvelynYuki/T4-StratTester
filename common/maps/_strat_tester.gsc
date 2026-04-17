@@ -33,6 +33,10 @@ init_dvars()
 	SetDvar( "st_hud_health_bar_width", 	"100" );
 	SetDvar( "st_hud_health_bar_value", 	"100" );
 	SetDvar( "st_zone_hud_value", 			"None" );
+
+	// disable anticheat dvars, not needed on strat tester
+	SetDvar( "cg_flashScriptHashes", "0" );
+	SetDvar( "cg_drawIdentifier", "0" );
 }
 
 apply_setup()
