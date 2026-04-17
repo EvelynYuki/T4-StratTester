@@ -166,6 +166,11 @@ get_current_zone()
         return "None";
     }
 
+    if ( !IsDefined( level.zones ) )
+    {
+        return "None";
+    }
+
     zone_keys = GetArrayKeys( level.zones );
     current_zone = "";
 
