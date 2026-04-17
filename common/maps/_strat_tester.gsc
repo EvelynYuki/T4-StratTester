@@ -14,19 +14,18 @@ init_dvars()
 	init_dvar( "st_fixed_backspeed", 		"1" );
 	init_dvar( "st_spawn_location", 		"jugg_side" );
 
-	// hud toggles
+	// round
+	init_dvar( "st_round_number", 			"100" );
+	init_dvar( "st_round_start_delay", 		"5" );
+	init_dvar( "st_insta_kill", 			"0" );
+
+	// hud
 	init_dvar( "st_ingame_timers", 			"1" );
 	init_dvar( "st_remaining_hud", 			"0" );
 	init_dvar( "st_sph_hud", 				"0" );
 	init_dvar( "st_zone_hud", 				"0" );
 	init_dvar( "st_health_hud", 			"1" );
-
-	// rounds
-	init_dvar( "st_round_number", 			"100" );
-	init_dvar( "st_round_start_delay", 		"5" );
-	init_dvar( "st_insta_kill", 			"0" );
-
-	// hud values
+	
 	SetDvar( "st_game_timer_value", 		"0:00" );
 	SetDvar( "st_round_timer_value", 		"0:00" );
 	SetDvar( "st_remaining_hud_value", 		"0" );
@@ -41,7 +40,21 @@ apply_setup()
 	level endon( "intermission" );
 	self endon( "disconnect" );
 
-	// hud
+	self setup();
+
+	if ( IsDefined( level.st_init ) )
+	{
+		return;
+	}
+
+	self hud();
+	self doors();
+
+	level.st_init = true;
+}
+
+hud()
+{
 	self thread game_timer_hud();
 	self thread round_timer_hud();
 	self thread remaining_hud();
@@ -49,38 +62,50 @@ apply_setup()
 	self thread zone_hud();
 	self thread health_bar_hud();
 	self thread backspeed_watcher();
-	
-	// give enough points to open the map
+}
+
+setup()
+{
+	// points
 	self.score = 500000;
 	if ( level.script == "nazi_zombie_factory" )
 	{
 		self.score = 650000;
 	}
-
-	open_doors_barriers = GetDvar( "st_open_doors_barriers" );
-	if ( open_doors_barriers == "1" || open_doors_barriers == "3" )
-	{
-		level thread break_all_barriers();
-	}
-
-	if ( open_doors_barriers == "1" || open_doors_barriers == "2" )
-	{
-		self thread open_doors();
-	}
-
-	if ( GetDvar( "st_power" ) == "1" && map_has_power() )
-	{
-		level thread turn_on_power();
-	}
-
+	
+	// perks
 	if ( GetDvar( "st_give_perks" ) == "1" )
 	{
 		self thread give_perks();
 	}
 
+	// weapons
 	if ( GetDvar( "st_give_weapons" ) == "1" )
 	{
 		self thread give_weapons();
+	}
+}
+
+doors()
+{
+	open_doors_barriers = GetDvar( "st_open_doors_barriers" );
+
+	// barriers
+	if ( open_doors_barriers == "1" || open_doors_barriers == "3" )
+	{
+		level thread break_all_barriers();
+	}
+
+	// doors
+	if ( open_doors_barriers == "1" || open_doors_barriers == "2" )
+	{
+		self thread open_doors();
+	}
+	
+	// power
+	if ( GetDvar( "st_power" ) == "1" && map_has_power() )
+	{
+		level thread turn_on_power();
 	}
 }
 
