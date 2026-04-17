@@ -468,22 +468,26 @@ sumpf_calculate_dog_health()
         level.dog_health = 350;
         level.dog_round_count = 1;
     }
-    else if ( level.round_number >= 10 )
+    
+    if ( level.round_number >= 10 )
     {
         level.dog_health = 700;
         level.dog_round_count = 2;
     }
-    else if ( level.round_number >= 15 )
+    
+    if ( level.round_number >= 15 )
     {
         level.dog_health = 1000;
         level.dog_round_count = 3;
     }
-    else if ( level.round_number >= 20 )
+    
+    if ( level.round_number >= 20 )
     {
         level.dog_health = 1250;
         level.dog_round_count = 4;
     }
-    else if ( level.round_number >= 25 )
+    
+    if ( level.round_number >= 25 )
     {
         level.dog_health = 1250;
         level.dog_round_count = 5;
@@ -502,22 +506,26 @@ factory_calculate_dog_health()
         level.dog_health = 400;
         level.dog_round_count = 1;
     }
-    else if ( level.round_number >= 10 )
+
+    if ( level.round_number >= 10 )
     {
         level.dog_health = 900;
         level.dog_round_count = 2;
     }
-    else if ( level.round_number >= 15 )
+    
+    if ( level.round_number >= 15 )
     {
         level.dog_health = 1300;
         level.dog_round_count = 3;
     }
-    else if ( level.round_number >= 20 )
+    
+    if ( level.round_number >= 20 )
     {
         level.dog_health = 1600;
         level.dog_round_count = 4;
     }
-    else if ( level.round_number >= 25 )
+    
+    if ( level.round_number >= 25 )
     {
         level.dog_health = 1600;
         level.dog_round_count = 5;
