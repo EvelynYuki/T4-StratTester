@@ -13,6 +13,7 @@ MOD_NAMES = {
 
 CWD = os.path.dirname(os.path.abspath(__file__))
 RAW_DIR = os.path.abspath(os.path.join(CWD, "..", "raw"))
+ZONE_SOURCE_DIR = os.path.abspath(os.path.join(CWD, "..", "zone_source"))
 MODS_DIR = os.path.abspath(os.path.join(CWD, "..", "mods"))
 LINKER_PATH = os.path.join(CWD, "..", "bin", "linker_pc.exe")
 _7ZIP_PATH = os.path.join(CWD, "..", "bin", "7za.exe")
@@ -121,6 +122,10 @@ def build_mod(map_name, map_id):
 
     if os.path.exists(mod_target):
         shutil.rmtree(mod_target)
+
+    # need to move these into zone_source
+    mod_csv_path = os.path.join(OVERRIDES_DIR, map_id, "mod.csv")
+    shutil.copy2(mod_csv_path, ZONE_SOURCE_DIR)
 
     # common and overrides need to go into raw/
     # i have no idea why waw linker does this
