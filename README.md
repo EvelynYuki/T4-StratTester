@@ -2,7 +2,7 @@
 A mod for creating, testing, and learning new strategies in Call of Duty: World at War.
 
 ## Installing
-1. Download [the latest version's zip file](https://gitlab.com/-/project/68905691/uploads/290d5292920a1c36ed7923ac08db256b/WAW-StratTester-2.0.zip).
+1. Download [the latest version's zip file](https://gitlab.com/-/project/68905691/uploads/a8960cf6b4b0edec72a5fec67b4e4ff8/WAW-StratTester-v2.1.zip).
 2. Extract the mods for each map to your mods folder, it is different if you are on Plutonium or Steam. If the mods folder does not exist, create it.
     - Steam: `%localappdata%\Activision\CoDWAW\mods`
     - Plutonium: `%localappdata%\Plutonium\storage\t4\mods`
