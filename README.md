@@ -38,7 +38,6 @@ Some features may require require a map restart.
 ### Map Specific Options
 - Option to set the spawn location on Verruckt
 - Option to toggle Fixed Waffe on Der Riese
-- 
 
 ## Building (For Modders)
 1. Download and install the [WAW Mod Tools](https://mega.nz/#!5kwyCYYQ!Onn3s3SfJjrombt7b1lUOcFYAtzhg9T_X7c4SvJljbs) and the [UGX v1.1 launcher patch](https://mega.nz/file/N51xjLgI#ZhrvgwGOWnrodG12WlTZRYNiay-aQhOzmMejx9fC_ko)

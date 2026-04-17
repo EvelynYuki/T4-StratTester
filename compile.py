@@ -25,7 +25,7 @@ COMMON_DIR = os.path.join(CWD, "common")
 OVERRIDES_DIR = os.path.join(CWD, "overrides")
 
 LOCALAPPDATA = os.environ.get("LOCALAPPDATA") or ""
-PLUTO_MODS_DIR = os.path.join(LOCALAPPDATA, "Plutonium-staging", "storage", "t4", "mods")
+PLUTO_MODS_DIR = os.path.join(LOCALAPPDATA, "Plutonium", "storage", "t4", "mods")
 
 def copy_tree(src, dst):
     if not os.path.exists(src):
@@ -52,7 +52,6 @@ def copy_mod_fastfile(mod_folder_name):
 
 # since the launcher did this before
 # we have to replicate its behavior
-# im so lucky its a dotnet application
 def generate_iwd_listfile(mod_folder_name):
     mod_path = os.path.join(MODS_DIR, mod_folder_name)
     listfile_path = os.path.join(mod_path, f"{mod_folder_name}.files")
